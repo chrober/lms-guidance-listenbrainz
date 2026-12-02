@@ -1,48 +1,41 @@
-package Plugins::LastFmGuidance::Settings;
+package Plugins::ListenBrainzGuidance::Settings;
 
 use strict;
 use warnings;
 use base qw(Slim::Web::Settings);
 use Slim::Utils::Prefs;
-use Plugins::LastFmGuidance::Provider;
-use Plugins::LastFmGuidance::PersistenceLog;
+use Plugins::ListenBrainzGuidance::Provider;
+use Plugins::ListenBrainzGuidance::PersistenceLog;
 use File::Spec::Functions qw(catfile);
 
-my $prefs = Slim::Utils::Prefs::preferences('plugin.guidancelastfm');
-my @PREFS = qw(source api_key api_key_source lastfm_track_influence lastfm_artist_mode lastfm_artist_level retrieval_policy storage_scope artist_result_limit data_budget_mb artist_refresh_days empty_artist_refresh_days);
+my $prefs = Slim::Utils::Prefs::preferences('plugin.guidancelistenbrainz');
+my @PREFS = qw(listenbrainz_track_influence listenbrainz_artist_mode listenbrainz_artist_level retrieval_policy storage_scope artist_result_limit data_budget_mb artist_refresh_days empty_artist_refresh_days);
 
-sub name { return 'PLUGIN_LASTFMGUIDANCE_NAME'; }
-sub page { return 'plugins/LastFmGuidance/settings/lastfmguidance.html'; }
+sub name { return 'PLUGIN_LISTENBRAINZGUIDANCE_NAME'; }
+sub page { return 'plugins/ListenBrainzGuidance/settings/listenbrainzguidance.html'; }
 sub prefs { return ($prefs, @PREFS); }
 
 sub beforeRender {
     my ($class, $params) = @_;
-    Plugins::LastFmGuidance::Provider::init_preferences();
-    $params->{provider_defaults} = Plugins::LastFmGuidance::Provider::guidance_provider_defaults_v1();
-    $params->{provider_status} = Plugins::LastFmGuidance::Provider::guidance_provider_status_v1();
-    $params->{lastmix_available} = Plugins::LastFmGuidance::Provider::_lastmix_available() ? 1 : 0;
-    my $lastmix_key = Slim::Utils::Prefs::preferences('plugin.lastmix')->get('apiKey');
-    $params->{lastmix_key_available} = defined($lastmix_key) && $lastmix_key =~ /\S/ ? 1 : 0;
-    if (($params->{provider_defaults}{source} || '') eq 'api_key') {
-        require Plugins::LastFmGuidance::GraphJobs;
-        $params->{graph_job} = Plugins::LastFmGuidance::GraphJobs::status();
-        $params->{graph_status} = Plugins::LastFmGuidance::GraphJobs::graph_status();
+    Plugins::ListenBrainzGuidance::Provider::init_preferences();
+    $params->{provider_defaults} = Plugins::ListenBrainzGuidance::Provider::guidance_provider_defaults_v1();
+    $params->{provider_status} = Plugins::ListenBrainzGuidance::Provider::guidance_provider_status_v1();
+    {
+        require Plugins::ListenBrainzGuidance::GraphJobs;
+        $params->{graph_job} = Plugins::ListenBrainzGuidance::GraphJobs::status();
+        $params->{graph_status} = Plugins::ListenBrainzGuidance::GraphJobs::graph_status();
         $params->{graph_status}{database_size} = _format_bytes($params->{graph_status}{database_bytes});
         $params->{graph_status}{retained_lastfm_size} = _format_bytes($params->{graph_status}{retained_lastfm_bytes});
         $params->{graph_status}{budget_full} = _budget_full($params->{graph_status}{retained_lastfm_bytes}, $params->{provider_defaults}{data_budget_mb});
-        $params->{graph_status}{budget_rejected_at} = Plugins::LastFmGuidance::PersistenceLog::last_budget_rejection(catfile(Plugins::LastFmGuidance::Provider::_cache_root(), 'persistence-errors'));
+        $params->{graph_status}{budget_rejected_at} = Plugins::ListenBrainzGuidance::PersistenceLog::last_budget_rejection(catfile(Plugins::ListenBrainzGuidance::Provider::_cache_root(), 'persistence-errors'));
         $params->{graph_job}{progress}{retained_lastfm_size} =
             _format_bytes($params->{graph_job}{progress}{retained_lastfm_bytes});
-    }
-    else {
-        $params->{graph_job} = {};
-        $params->{graph_status} = {};
     }
 }
 
 sub handler {
     my ($class, $client, $params) = @_;
-    Plugins::LastFmGuidance::Provider::init_preferences();
+    Plugins::ListenBrainzGuidance::Provider::init_preferences();
     return $class->SUPER::handler($client, $params) unless $params->{saveSettings};
     my $changed = 0;
     for my $key (@PREFS) {
@@ -50,20 +43,14 @@ sub handler {
         next unless exists $params->{$param};
         $changed = 1;
         my $value = $params->{$param};
-        if ($key eq 'source') {
-            $value = Plugins::LastFmGuidance::Provider::_source($value);
-        }
-        elsif ($key eq 'api_key_source') {
-            $value = defined($value) && $value eq 'lastmix' ? 'lastmix' : 'provider';
-        }
-        elsif ($key eq 'lastfm_artist_mode') {
-            $value = Plugins::LastFmGuidance::Provider::_artist_mode($value);
+        if ($key eq 'listenbrainz_artist_mode') {
+            $value = Plugins::ListenBrainzGuidance::Provider::_artist_mode($value);
         }
         elsif ($key eq 'retrieval_policy') {
-            $value = Plugins::LastFmGuidance::Provider::_retrieval_policy($value);
+            $value = Plugins::ListenBrainzGuidance::Provider::_retrieval_policy($value);
         }
         elsif ($key eq 'storage_scope') {
-            $value = Plugins::LastFmGuidance::Provider::_storage_scope($value);
+            $value = Plugins::ListenBrainzGuidance::Provider::_storage_scope($value);
         }
         elsif ($key eq 'artist_result_limit') {
             $value = !defined($value) || $value eq '' ? 0
@@ -105,7 +92,7 @@ sub _budget_full {
 
 sub _clamp {
     my ($key, $value) = @_;
-    my $descriptor = Plugins::LastFmGuidance::Provider::guidance_provider_descriptor_v1();
+    my $descriptor = Plugins::ListenBrainzGuidance::Provider::guidance_provider_descriptor_v1();
     my ($control) = grep { $_->{key} eq $key } @{$descriptor->{controls}};
     $value = $control->{factory_default} unless defined $value && $value =~ /^\d+$/;
     $value = int($value);

@@ -1,4 +1,4 @@
-package Plugins::LastFmGuidance::PersistenceLog;
+package Plugins::ListenBrainzGuidance::PersistenceLog;
 
 use strict;
 use warnings;
@@ -23,7 +23,7 @@ sub drain {
             my $error = $data->{error};
             $error =~ s/[\r\n\x00-\x1f]+/ /g;
             $error = substr($error, 0, 512);
-            eval { $log->('Last.fm background persistence failed: ' . $error); 1 } or next;
+            eval { $log->('ListenBrainz background persistence failed: ' . $error); 1 } or next;
             if ($error =~ /exceeded the configured storage limit/) {
                 my $marker = catfile($dir, 'last-budget-rejection.json');
                 my $temporary = $marker . '.' . $$ . '.tmp';
@@ -37,14 +37,14 @@ sub drain {
             if ($info && ($data->{event} || '') eq 'artist_deferred' && defined $data->{artist} && !ref($data->{artist})) {
                 my $artist = substr($data->{artist}, 0, 512);
                 $artist =~ s/[\r\n\x00-\x1f]+/ /g;
-                eval { $info->('Last.fm: deferred storing similar artists for "' . $artist . '" until library membership is available'); 1 } or next;
+                eval { $info->('ListenBrainz: deferred storing similar artists for "' . $artist . '" until library membership is available'); 1 } or next;
                 unlink $path;
                 next;
             }
             if ($info && ($data->{event} || '') eq 'artist_drained' && defined $data->{artist} && !ref($data->{artist})) {
                 my $artist = substr($data->{artist}, 0, 512);
                 $artist =~ s/[\r\n\x00-\x1f]+/ /g;
-                eval { $info->('Last.fm: stored deferred similar artists for "' . $artist . '"'); 1 } or next;
+                eval { $info->('ListenBrainz: stored deferred similar artists for "' . $artist . '"'); 1 } or next;
                 unlink $path;
                 next;
             }
@@ -52,7 +52,7 @@ sub drain {
                 && !grep { !defined $data->{$_} || $data->{$_} !~ /^\d+$/ } qw(returned stored excluded_non_library);
             my $artist = substr($data->{artist}, 0, 512);
             $artist =~ s/[\r\n\x00-\x1f]+/ /g;
-            my $message = 'Last.fm: stored ' . $data->{stored} . ' of ' . $data->{returned}
+            my $message = 'ListenBrainz: stored ' . $data->{stored} . ' of ' . $data->{returned}
                 . ' similar artists for "' . $artist . '" (' . $data->{excluded_non_library}
                 . ' excluded: not in Lyrion library)';
             eval { $info->($message); 1 } or next;

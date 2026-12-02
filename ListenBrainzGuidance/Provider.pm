@@ -1,4 +1,4 @@
-package Plugins::LastFmGuidance::Provider;
+package Plugins::ListenBrainzGuidance::Provider;
 
 use strict;
 use warnings;
@@ -12,17 +12,14 @@ use JSON::PP qw(decode_json encode_json);
 use POSIX qw(strftime);
 use Slim::Utils::Prefs;
 
-my $prefs = Slim::Utils::Prefs::preferences('plugin.guidancelastfm');
+my $prefs = Slim::Utils::Prefs::preferences('plugin.guidancelistenbrainz');
 my $serverprefs = Slim::Utils::Prefs::preferences('server');
 my $log;
 
 my %FACTORY_DEFAULTS = (
-    source                   => 'lastmix',
-    api_key                  => '',
-    api_key_source           => 'provider',
-    lastfm_track_influence   => 25,
-    lastfm_artist_mode       => 'target_share',
-    lastfm_artist_level      => 75,
+    listenbrainz_track_influence   => 25,
+    listenbrainz_artist_mode       => 'target_share',
+    listenbrainz_artist_level      => 75,
     retrieval_policy        => 'online_with_cache',
     storage_scope           => 'all_returned_artists',
     artist_result_limit     => 25,
@@ -33,8 +30,8 @@ my %FACTORY_DEFAULTS = (
 );
 
 my %RANGES = (
-    lastfm_track_influence => [0, 100],
-    lastfm_artist_level    => [0, 100],
+    listenbrainz_track_influence => [0, 100],
+    listenbrainz_artist_level    => [0, 100],
 );
 
 sub init_preferences {
@@ -45,9 +42,9 @@ sub init_logging {
     return $log if $log;
     return unless eval { require Slim::Utils::Log; 1 };
     $log = Slim::Utils::Log->addLogCategory({
-        category => 'plugin.guidancelastfm',
+        category => 'plugin.guidancelistenbrainz',
         defaultLevel => 'WARN',
-        description => 'PLUGIN_LASTFMGUIDANCE_NAME',
+        description => 'PLUGIN_LISTENBRAINZGUIDANCE_NAME',
     });
     return $log;
 }
@@ -55,60 +52,50 @@ sub init_logging {
 sub guidance_provider_descriptor_v1 {
     return {
         protocol_version => 1,
-        provider_id => 'lastfm',
-        display_name => 'Bliss Guidance: Last.fm',
-        settings_uri => 'plugins/LastFmGuidance/settings/lastfmguidance.html',
-        capabilities => [qw(lastfm_similarity lastfm_acquisition)],
+        provider_id => 'listenbrainz',
+        display_name => 'Bliss Guidance: ListenBrainz',
+        settings_uri => 'plugins/ListenBrainzGuidance/settings/listenbrainzguidance.html',
+        capabilities => [qw(listenbrainz_similarity listenbrainz_acquisition)],
         scopes => [qw(global_candidate edge_candidate)],
         settings_schema_version => 1,
         controls => [
             {
-                key => 'source', type => 'enum', values => [qw(lastmix api_key)],
-                option_labels => {
-                    lastmix => 'GUIDANCE_LASTFM_SOURCE_LASTMIX',
-                    api_key => 'GUIDANCE_LASTFM_SOURCE_API_KEY',
-                },
-                factory_default => 'lastmix', host_overridable => 0,
-                label_token => 'GUIDANCE_LASTFM_SOURCE',
-                help_token => 'GUIDANCE_LASTFM_SOURCE_DESC',
-            },
-            {
-                key => 'lastfm_track_influence', type => 'integer', minimum => 0,
+                key => 'listenbrainz_track_influence', type => 'integer', minimum => 0,
                 maximum => 100, factory_default => 25, host_overridable => 1,
-                guidance_channel => 'lastfm_track', render_as => 'slider',
-                label_token => 'GUIDANCE_LASTFM_TRACK_INFLUENCE',
-                help_token => 'GUIDANCE_LASTFM_TRACK_INFLUENCE_DESC',
+                guidance_channel => 'listenbrainz_track', render_as => 'slider',
+                label_token => 'GUIDANCE_LISTENBRAINZ_TRACK_INFLUENCE',
+                help_token => 'GUIDANCE_LISTENBRAINZ_TRACK_INFLUENCE_DESC',
             },
             {
-                key => 'lastfm_artist_mode', type => 'enum',
+                key => 'listenbrainz_artist_mode', type => 'enum',
                 values => [qw(target_share bounded_influence)],
                 option_labels => {
-                    target_share => 'GUIDANCE_LASTFM_ARTIST_MODE_TARGET_SHARE',
-                    bounded_influence => 'GUIDANCE_LASTFM_ARTIST_MODE_BOUNDED',
+                    target_share => 'GUIDANCE_LISTENBRAINZ_ARTIST_MODE_TARGET_SHARE',
+                    bounded_influence => 'GUIDANCE_LISTENBRAINZ_ARTIST_MODE_BOUNDED',
                 },
                 factory_default => 'target_share', host_overridable => 1,
-                label_token => 'GUIDANCE_LASTFM_ARTIST_MODE',
-                help_token => 'GUIDANCE_LASTFM_ARTIST_MODE_DESC',
+                label_token => 'GUIDANCE_LISTENBRAINZ_ARTIST_MODE',
+                help_token => 'GUIDANCE_LISTENBRAINZ_ARTIST_MODE_DESC',
             },
             {
-                key => 'lastfm_artist_level', type => 'integer', minimum => 0,
+                key => 'listenbrainz_artist_level', type => 'integer', minimum => 0,
                 maximum => 100, factory_default => 75, host_overridable => 1,
-                guidance_channel => 'lastfm_artist', render_as => 'slider',
+                guidance_channel => 'listenbrainz_artist', render_as => 'slider',
                 guidance_policy => 'target_share_or_bounded',
-                guidance_mode_key => 'lastfm_artist_mode',
-                label_token => 'GUIDANCE_LASTFM_ARTIST_LEVEL',
-                help_token => 'GUIDANCE_LASTFM_ARTIST_LEVEL_DESC',
+                guidance_mode_key => 'listenbrainz_artist_mode',
+                label_token => 'GUIDANCE_LISTENBRAINZ_ARTIST_LEVEL',
+                help_token => 'GUIDANCE_LISTENBRAINZ_ARTIST_LEVEL_DESC',
             },
         ],
         native_spi => {
-            provider_id => 'lastfm-guidance',
+            provider_id => 'listenbrainz-guidance',
             spi_version => 2,
             protocol => 'bliss-guidance-jsonl-v2',
             channels => {
-                similar_track => 'lastfm_track',
-                similar_artist => 'lastfm_artist',
+                similar_track => 'listenbrainz_track',
+                similar_artist => 'listenbrainz_artist',
             },
-            artifact_kinds => ['resolved-lastfm-evidence-v1'],
+            artifact_kinds => [],
             resource_kinds => [],
         },
     };
@@ -117,8 +104,7 @@ sub guidance_provider_descriptor_v1 {
 sub guidance_provider_defaults_v1 {
     init_preferences();
     my %defaults;
-    $defaults{source} = _source($prefs->get('source'));
-    $defaults{lastfm_artist_mode} = _artist_mode($prefs->get('lastfm_artist_mode'));
+    $defaults{listenbrainz_artist_mode} = _artist_mode($prefs->get('listenbrainz_artist_mode'));
     for my $key (keys %RANGES) {
         my ($minimum, $maximum) = @{$RANGES{$key}};
         my $value = $prefs->get($key);
@@ -146,12 +132,10 @@ sub guidance_provider_defaults_v1 {
 }
 
 sub guidance_provider_status_v1 {
-    my $defaults = guidance_provider_defaults_v1();
-    return _provider_status_for_source($defaults->{source});
+    return _provider_status_for_source();
 }
 
 sub _provider_status_for_source {
-    my ($source) = @_;
     my $program = _program_path();
     return { available => 0, reason => 'native_binary_missing', program => '' }
         unless -f $program && (-x $program || $^O =~ /^(?:MSWin32|msys)$/);
@@ -160,11 +144,7 @@ sub _provider_status_for_source {
     return { available => 0, reason => 'native_binary_incompatible', program => $program }
         unless _binary_metadata_compatible($version);
 
-    if (($source || '') eq 'lastmix') {
-        return { available => 0, reason => 'lastmix_unavailable', program => $program }
-            unless _lastmix_available();
-    }
-    else {
+    {
         return { available => 0, reason => 'native_binary_incompatible', program => $program }
             unless _binary_graph_compatible($version);
         my $defaults = guidance_provider_defaults_v1();
@@ -173,8 +153,6 @@ sub _provider_status_for_source {
             return { available => 0, reason => 'native_binary_incompatible', program => $program }
                 unless ref($metadata) eq 'HASH' && $metadata->{artist_refresh_targets};
         }
-        return { available => 0, reason => 'api_key_missing', program => $program }
-            unless _api_key();
     }
 
     return { available => 1, reason => '', program => $program, version => $version };
@@ -195,35 +173,29 @@ sub _binary_metadata_compatible {
     my ($version) = @_;
     my $metadata = eval { decode_json($version || '') };
     return 0 unless ref($metadata) eq 'HASH';
-    return 0 unless ($metadata->{provider_id} || '') eq 'lastfm-guidance';
+    return 0 unless ($metadata->{provider_id} || '') eq 'listenbrainz-guidance';
     return 0 unless ($metadata->{spi_version} || 0) == 2;
 
     my %acquisition = map { $_ => 1 }
         grep { defined $_ && !ref($_) }
         @{ref($metadata->{acquisition_modes}) eq 'ARRAY' ? $metadata->{acquisition_modes} : []};
-    return 0 unless $acquisition{artifact} && $acquisition{direct};
+    return 0 unless $acquisition{listenbrainz};
 
     my $policies = $metadata->{channel_policies};
     return 0 unless ref($policies) eq 'HASH';
     my %track_policies = map { $_ => 1 }
         grep { defined $_ && !ref($_) }
-        @{ref($policies->{lastfm_track}) eq 'ARRAY' ? $policies->{lastfm_track} : []};
+        @{ref($policies->{listenbrainz_track}) eq 'ARRAY' ? $policies->{listenbrainz_track} : []};
     my %artist_policies = map { $_ => 1 }
         grep { defined $_ && !ref($_) }
-        @{ref($policies->{lastfm_artist}) eq 'ARRAY' ? $policies->{lastfm_artist} : []};
+        @{ref($policies->{listenbrainz_artist}) eq 'ARRAY' ? $policies->{listenbrainz_artist} : []};
     return 0 unless $track_policies{bounded_influence};
     return 0 unless $artist_policies{bounded_influence} && $artist_policies{target_share};
     return 1;
 }
 
 sub guidance_provider_process_environment_v1 {
-    my ($resolved_policy, $trusted_context) = @_;
-    my $defaults = guidance_provider_defaults_v1();
-    my $effective = _effective_policy($resolved_policy || {}, $defaults);
-    return {} unless $effective->{source} eq 'api_key';
-    my $api_key = _api_key();
-    return {} unless length $api_key;
-    return { BLISS_GUIDANCE_LASTFM_API_KEY => $api_key };
+    return {};
 }
 
 sub guidance_provider_native_spi_config_v1 {
@@ -231,28 +203,19 @@ sub guidance_provider_native_spi_config_v1 {
     $trusted_context ||= {};
     my $defaults = guidance_provider_defaults_v1();
     my $effective = _effective_policy($resolved_policy || {}, $defaults);
-    my $status = _provider_status_for_source($effective->{source});
-    die 'Last.fm guidance provider is unavailable: ' . ($status->{reason} || 'unknown')
+    my $status = _provider_status_for_source();
+    die 'ListenBrainz guidance provider is unavailable: ' . ($status->{reason} || 'unknown')
         unless $status->{available};
 
     my @artifacts;
     my $options = {
-        acquisition_mode => $effective->{source} eq 'api_key' ? 'direct' : 'artifact',
-        lastfm_track_influence => $effective->{lastfm_track_influence},
-        lastfm_artist_mode => $effective->{lastfm_artist_mode},
-        lastfm_artist_level => $effective->{lastfm_artist_level},
+        acquisition_mode => 'listenbrainz',
+        listenbrainz_track_influence => $effective->{listenbrainz_track_influence},
+        listenbrainz_artist_mode => $effective->{listenbrainz_artist_mode},
+        listenbrainz_artist_level => $effective->{listenbrainz_artist_level},
         diagnostic_level => _diagnostic_level(),
     };
-    if ($effective->{source} eq 'lastmix') {
-        my $artifact = $trusted_context->{lastfm_relations_artifact};
-        die 'Last.fm LastMix mode requires a trusted resolved evidence artifact'
-            unless ref($artifact) eq 'HASH' && $artifact->{path} && $artifact->{sha256}
-                && ($artifact->{kind} || '') eq 'resolved-lastfm-evidence-v1';
-        push @artifacts, {
-            kind => 'resolved-lastfm-evidence-v1', path => $artifact->{path}, sha256 => $artifact->{sha256},
-        };
-    }
-    else {
+    {
         $options->{store_path} = _graph_store_path();
         my $library_db = _library_db_path();
         $options->{library_db_path} = $library_db if length $library_db;
@@ -272,7 +235,7 @@ sub guidance_provider_native_spi_config_v1 {
     }
 
     return {
-        id => 'lastfm-guidance',
+        id => 'listenbrainz-guidance',
         program => $status->{program},
         options => $options,
         artifacts => \@artifacts,
@@ -285,168 +248,7 @@ sub guidance_provider_native_spi_config_v1 {
 
 sub guidance_provider_acquire_artifacts_v1 {
     my ($resolved_policy, $trusted_context, $on_complete) = @_;
-    my $effective = _effective_policy($resolved_policy || {}, guidance_provider_defaults_v1());
-    return $on_complete->({ available => 1, artifacts => [], diagnostic => '' })
-        if $effective->{source} eq 'api_key';
-    return $on_complete->({ available => 0, artifacts => [], diagnostic => 'LastMix is not installed' })
-        unless _lastmix_available();
-
-    $trusted_context ||= {};
-    my $path = $trusted_context->{artifact_path} || '';
-    my $sources = $trusted_context->{source_tracks};
-    return $on_complete->({ available => 0, artifacts => [], diagnostic => 'trusted LastMix artifact path is missing' })
-        unless length $path;
-    return $on_complete->({ available => 0, artifacts => [], diagnostic => 'trusted LastMix source tracks are missing' })
-        unless ref($sources) eq 'ARRAY';
-    return $on_complete->({ available => 0, artifacts => [], diagnostic => 'LastMix API is unavailable' })
-        unless eval { require Plugins::LastMix::LFM; 1 };
-
-    my (@requests, %seen_track, %seen_artist);
-    for my $track (@$sources) {
-        next unless ref($track) eq 'HASH';
-        my $artist = $track->{artist} || '';
-        my $title = $track->{title} || '';
-        my $track_key = _normalize($artist) . '|' . _normalize($title);
-        if (length $artist && length $title && !$seen_track{$track_key}++) {
-            push @requests, { kind => 'track', %$track };
-        }
-        my $artist_key = _normalize($artist);
-        if (length $artist_key && !$seen_artist{$artist_key}++) {
-            push @requests, {
-                kind => 'artist', artist => $artist,
-                artist_mbid => ref($track->{artist_mbids}) eq 'ARRAY' ? $track->{artist_mbids}[0] : undef,
-            };
-        }
-    }
-
-    my @edges;
-    my @errors;
-    my $requests = 0;
-    my $failures = 0;
-    my $next;
-    $next = sub {
-        unless (@requests) {
-            my $state = $failures ? (@edges ? 'partial' : 'failed') : 'fresh';
-            my $bundle = {
-                schema_version => 1,
-                frozen_at => strftime('%Y-%m-%dT%H:%M:%SZ', gmtime(time())),
-                providers => [{
-                    provider => 'last.fm',
-                    dataset_or_algorithm => 'LastMix track.getSimilar + artist.getSimilar',
-                    state => $state,
-                    request_count => 0 + $requests,
-                    failure_count => 0 + $failures,
-                    error_codes => \@errors,
-                }],
-                edges => \@edges,
-            };
-            _log_info(sprintf(
-                'Last.fm guidance prepared: requests=%d, cache hits=0, failures=%d, track relations=%d, artist relations=%d',
-                $requests,
-                $failures,
-                scalar(grep { ($_->{source}{kind} || '') eq 'recording' } @edges),
-                scalar(grep { ($_->{source}{kind} || '') eq 'artist' } @edges),
-            ));
-            my $candidate_tracks = $trusted_context->{candidate_tracks};
-            if (ref($candidate_tracks) eq 'ARRAY') {
-                $bundle->{edges} = _resolve_candidate_edges(
-                    $bundle->{edges}, $candidate_tracks,
-                );
-            }
-            my $fh;
-            unless (open $fh, '>', $path) {
-                return $on_complete->({ available => 0, artifacts => [], diagnostic => 'cannot write trusted LastMix artifact' });
-            }
-            print {$fh} encode_json($bundle);
-            close $fh;
-            open my $read_fh, '<', $path or return $on_complete->({ available => 0, artifacts => [], diagnostic => 'cannot verify trusted LastMix artifact' });
-            binmode $read_fh;
-            local $/;
-            my $sha256 = sha256_hex(<$read_fh>);
-            close $read_fh;
-            return $on_complete->({
-                available => 1,
-                artifacts => [{
-                    kind => ref($candidate_tracks) eq 'ARRAY'
-                        ? 'resolved-lastfm-evidence-v1' : 'semantic-evidence-v1',
-                    path => $path,
-                    sha256 => $sha256,
-                }],
-                diagnostic => '',
-                statistics => { requests => 0 + $requests, failures => 0 + $failures, edges => scalar @edges },
-            });
-        }
-
-        my $source = shift @requests;
-        $requests++;
-        if ($source->{kind} eq 'track') {
-            _log_info(sprintf('Last.fm: requesting similar tracks for "%s - %s"%s',
-                $source->{artist}, $source->{title},
-                $source->{recording_mbid} ? ' using recording MBID ' . $source->{recording_mbid} : ''));
-            return Plugins::LastMix::LFM->getSimilarTracks(sub {
-                my $result = shift;
-                _log_debug('Last.fm response JSON: ' . _safe_json($result));
-                if (!ref($result) || ref($result) ne 'HASH' || $result->{error}) {
-                    _log_warning(sprintf('Last.fm request failed for similar tracks "%s - %s"; continuing without this result',
-                        $source->{artist}, $source->{title}));
-                    $failures++; push @errors, 'LASTFM_TRACK_FAILED'; return $next->();
-                }
-                my $rank = 0;
-                my $similar = $result->{similartracks}{track};
-                $similar = [] unless ref($similar) eq 'ARRAY';
-                for my $track (@$similar) {
-                    next unless ref($track) eq 'HASH' && $track->{name} && ref($track->{artist}) eq 'HASH' && $track->{artist}{name};
-                    last if ++$rank > 25;
-                    push @edges, _edge(
-                        'LastMix track.getSimilar', _recording_entity($source->{id}, $source->{artist}, $source->{title}, $source->{recording_mbid}),
-                        _recording_entity(undef, $track->{artist}{name}, $track->{name}, $track->{mbid}), 'endpoint_local', $rank, $track->{match},
-                    );
-                }
-                _log_info(sprintf('Last.fm: got %d similar tracks for "%s - %s"',
-                    $rank, $source->{artist}, $source->{title}));
-                if (@$similar) {
-                    _log_debug(sprintf('Last.fm similar tracks for "%s - %s" (%d): %s',
-                        $source->{artist}, $source->{title}, $rank,
-                        join(', ', map { ($_->{artist}{name} || '') . ' - ' . ($_->{name} || '')
-                            . (defined $_->{match} ? ' (' . $_->{match} . ')' : '') } @$similar[0 .. ($#$similar < 24 ? $#$similar : 24)])));
-                }
-                $next->();
-            }, {
-                artist => $source->{artist}, title => $source->{title}, mbid => $source->{recording_mbid},
-            });
-        }
-        _log_info(sprintf('Last.fm: requesting similar artists for "%s"%s',
-            $source->{artist}, $source->{artist_mbid} ? ' using artist MBID ' . $source->{artist_mbid} : ''));
-        return Plugins::LastMix::LFM->getSimilarArtists(sub {
-            my $result = shift;
-            _log_debug('Last.fm response JSON: ' . _safe_json($result));
-            if (!ref($result) || ref($result) ne 'HASH' || $result->{error}) {
-                _log_warning(sprintf('Last.fm request failed for similar artists "%s"; continuing without this result',
-                    $source->{artist}));
-                $failures++; push @errors, 'LASTFM_ARTIST_FAILED'; return $next->();
-            }
-            my $rank = 0;
-            my $similar = $result->{similarartists}{artist};
-            $similar = [] unless ref($similar) eq 'ARRAY';
-            for my $artist (@$similar) {
-                next unless ref($artist) eq 'HASH' && $artist->{name};
-                last if ++$rank > 25;
-                my $source_entity = _artist_entity($source->{artist}, $source->{artist_mbid});
-                my $candidate = _artist_entity($artist->{name}, $artist->{mbid});
-                push @edges, _edge('LastMix artist.getSimilar', $source_entity, $candidate, 'endpoint_local', $rank, $artist->{match});
-                push @edges, _edge('LastMix artist.getSimilar', $source_entity, $candidate, 'collection_fallback', $rank, $artist->{match});
-            }
-            _log_info(sprintf('Last.fm: got %d similar artists for "%s"', $rank, $source->{artist}));
-            if (@$similar) {
-                _log_debug(sprintf('Last.fm similar artists for "%s" (%d): %s',
-                    $source->{artist}, $rank,
-                    join(', ', map { ($_->{name} || '')
-                        . (defined $_->{match} ? ' (' . $_->{match} . ')' : '') } @$similar[0 .. ($#$similar < 24 ? $#$similar : 24)])));
-            }
-            $next->();
-        }, { artist => $source->{artist}, mbid => $source->{artist_mbid} });
-    };
-    $next->();
+    return $on_complete->({ available => 1, artifacts => [], diagnostic => '' });
 }
 
 sub guidance_provider_log_events_v1 {
@@ -462,7 +264,7 @@ sub guidance_provider_log_events_v1 {
             : _log_warning($message);
         if (($event->{event} || '') eq 'lastfm_lookup_failed') {
             my $details = ref($event->{details}) eq 'HASH' ? $event->{details} : {};
-            _log_debug('Last.fm lookup failure details: ' . _safe_json({
+            _log_debug('ListenBrainz lookup failure details: ' . _safe_json({
                 operation => $event->{operation}, source => $event->{source},
                 cache_state => $event->{cache_state}, error => $details->{error},
             }));
@@ -472,6 +274,13 @@ sub guidance_provider_log_events_v1 {
 }
 
 sub _render_log_event {
+    my $message = _render_provider_log_event(@_);
+    $message =~ s/Last\.fm/ListenBrainz/g;
+    $message =~ s/source=API Key/source=ListenBrainz/g;
+    return $message;
+}
+
+sub _render_provider_log_event {
     my $event = shift;
     my $name = $event->{event} || '';
     my $source = ref($event->{source}) eq 'HASH' ? $event->{source} : {};
@@ -660,31 +469,23 @@ sub _resolve_candidate_edges {
 sub _effective_policy {
     my ($policy, $defaults) = @_;
     my %effective;
-    # Acquisition source is provider-owned; ignore legacy host overrides.
-    # The API key is supplied only through the child-process environment.
-    $effective{source} = _source($defaults->{source});
-    $effective{lastfm_artist_mode} = _artist_mode(
-        exists $policy->{lastfm_artist_mode} ? $policy->{lastfm_artist_mode} : $defaults->{lastfm_artist_mode}
+    $effective{listenbrainz_artist_mode} = _artist_mode(
+        exists $policy->{listenbrainz_artist_mode} ? $policy->{listenbrainz_artist_mode} : $defaults->{listenbrainz_artist_mode}
     );
     for my $key (keys %RANGES) {
         my ($minimum, $maximum) = @{$RANGES{$key}};
         my $value = exists $policy->{$key} ? $policy->{$key} : $defaults->{$key};
-        die "Invalid Last.fm value for $key" unless defined $value && $value =~ /^\d+$/;
+        die "Invalid ListenBrainz value for $key" unless defined $value && $value =~ /^\d+$/;
         $value = int($value);
-        die "Out-of-range Last.fm value for $key" if $value < $minimum || $value > $maximum;
+        die "Out-of-range ListenBrainz value for $key" if $value < $minimum || $value > $maximum;
         $effective{$key} = $value;
     }
     return \%effective;
 }
 
-sub _source {
-    my $value = shift;
-    return $value && $value =~ /^(?:lastmix|api_key)$/ ? $value : $FACTORY_DEFAULTS{source};
-}
-
 sub _artist_mode {
     my $value = shift;
-    return $value && $value =~ /^(?:target_share|bounded_influence)$/ ? $value : $FACTORY_DEFAULTS{lastfm_artist_mode};
+    return $value && $value =~ /^(?:target_share|bounded_influence)$/ ? $value : $FACTORY_DEFAULTS{listenbrainz_artist_mode};
 }
 
 sub _retrieval_policy {
@@ -703,47 +504,26 @@ sub _cache_root {
     my $root = $serverprefs->get('cachedir')
         || eval { Slim::Utils::Prefs::dir() }
         || File::Spec->tmpdir();
-    my $path = catfile($root, 'LastFmGuidance');
+    my $path = catfile($root, 'ListenBrainzGuidance');
     make_path($path) unless -d $path;
     return $path;
 }
 
-sub _graph_store_path { return catfile(_cache_root(), 'lastfm-guidance.sqlite'); }
+sub _graph_store_path { return catfile(_cache_root(), 'listenbrainz-guidance.sqlite'); }
 
 sub _library_db_path {
     return '' if eval { require Slim::Music::Import; Slim::Music::Import->stillScanning };
     return eval { require Slim::Utils::SQLiteHelper; Slim::Utils::SQLiteHelper->dbFile('library.db') } || '';
 }
-sub _legacy_cache_path { return catfile(_cache_root(), 'lastfm-guidance-v1.json'); }
+sub _legacy_cache_path { return catfile(_cache_root(), 'listenbrainz-guidance-v1.json'); }
 sub _root_snapshot_path { return catfile(_cache_root(), 'library-artist-roots-v1.json'); }
 sub _graph_request_path { return catfile(_cache_root(), 'graph-request-v1.json'); }
 sub _graph_progress_path { return catfile(_cache_root(), 'graph-progress-v1.jsonl'); }
 sub _graph_cancel_path { return catfile(_cache_root(), 'graph-cancel'); }
 
-sub _api_key {
-    init_preferences();
-    my $source = $prefs->get('api_key_source') || 'provider';
-    my $key;
-    if ($source eq 'lastmix') {
-        $key = Slim::Utils::Prefs::preferences('plugin.lastmix')->get('apiKey');
-    }
-    elsif ($source eq 'provider') {
-        $key = $prefs->get('api_key');
-    }
-    return '' unless defined $key && $key =~ /\S/;
-    $key =~ s/^\s+|\s+$//g;
-    return $key;
-}
-
-sub _lastmix_available {
-    return 0 unless eval { require Slim::Utils::PluginManager; 1 };
-    return scalar grep { $_ eq 'Plugins::LastMix::Plugin' }
-        Slim::Utils::PluginManager->enabledPlugins();
-}
-
 sub _program_path {
     my $directory = dirname(__FILE__);
-    my $name = $^O eq 'MSWin32' ? 'bliss-guidance-lastfm.exe' : 'bliss-guidance-lastfm';
+    my $name = $^O eq 'MSWin32' ? 'bliss-guidance-listenbrainz.exe' : 'bliss-guidance-listenbrainz';
     return catfile($directory, 'Bin', _platform(), $name);
 }
 

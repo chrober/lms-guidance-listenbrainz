@@ -1,8 +1,8 @@
 const assert = require('assert');
 const fs = require('fs');
 const vm = require('vm');
-const html = fs.readFileSync('LastFmGuidance/HTML/EN/plugins/LastFmGuidance/settings/lastfmguidance.html', 'utf8');
-for (const id of ['lastfm-guidance-artist-result-limit', 'lastfm-guidance-artist-refresh', 'lastfm-guidance-empty-artist-refresh']) {
+const html = fs.readFileSync('ListenBrainzGuidance/HTML/EN/plugins/ListenBrainzGuidance/settings/listenbrainzguidance.html', 'utf8');
+for (const id of ['listenbrainz-guidance-artist-result-limit', 'listenbrainz-guidance-artist-refresh', 'listenbrainz-guidance-empty-artist-refresh']) {
   assert.match(html, new RegExp('<input[^>]*class="[^"]*optional-number-autosize[^"]*"[^>]*id="' + id + '"'), id + ' participates in autosizing');
 }
 const match = html.match(/function sizeOptionalNumberFields\(\) \{[\s\S]*?\n  \}/);
@@ -23,4 +23,4 @@ assert.strictEqual(inputs[0].style.maxWidth, '100%', 'width remains constrained 
 inputs[0].value = '12345678901234567890';
 listeners.input();
 assert.ok(parseFloat(inputs[0].style.width) > 200, 'field also accommodates a longer entered value');
-console.log('Last.fm optional number widths: ok');
+console.log('ListenBrainz optional number widths: ok');

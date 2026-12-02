@@ -23,7 +23,8 @@ class UpdateRepositoryFeedTest(unittest.TestCase):
                 """<?xml version='1.0' encoding='utf-8'?>
 <extensions><plugins>
   <plugin name="Other" version="1"><url>other.zip</url></plugin>
-  <plugin name="LastFmGuidance" version="old"><url>old.zip</url></plugin>
+  <plugin name="LastFmGuidance" version="1"><url>lastfm.zip</url></plugin>
+  <plugin name="ListenBrainzGuidance" version="old"><url>old.zip</url></plugin>
 </plugins></extensions>
 """,
                 encoding="utf-8",
@@ -44,9 +45,9 @@ class UpdateRepositoryFeedTest(unittest.TestCase):
             entries = plugins.findall("plugin")
             self.assertEqual(
                 [entry.get("name") for entry in entries],
-                ["Other", "LastFmGuidance", "LastFmGuidance", "LastFmGuidance"],
+                ["Other", "LastFmGuidance", "ListenBrainzGuidance", "ListenBrainzGuidance", "ListenBrainzGuidance"],
             )
-            lastfm = entries[1:]
+            lastfm = entries[2:]
             self.assertEqual(
                 [entry.findtext("target") for entry in lastfm],
                 ["unix", "mac", "windows"],
@@ -62,7 +63,7 @@ class UpdateRepositoryFeedTest(unittest.TestCase):
             self.assertTrue(all(entry.get("version") == "0.2.0" for entry in lastfm))
             self.assertTrue(
                 all(
-                    entry.findtext("title") == "Bliss Guidance: Last.fm"
+                    entry.findtext("title") == "Bliss Guidance: ListenBrainz"
                     for entry in lastfm
                 )
             )

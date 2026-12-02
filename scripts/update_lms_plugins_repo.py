@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Update the LMS extension feed entry for Bliss Guidance: Last.fm."""
+"""Update the LMS extension feed entry for Bliss Guidance: ListenBrainz."""
 
 from __future__ import annotations
 
@@ -7,9 +7,9 @@ import argparse
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-PLUGIN_NAME = "LastFmGuidance"
-PLUGIN_TITLE = "Bliss Guidance: Last.fm"
-PLUGIN_DESC = "Optional Last.fm similarity guidance for compatible Bliss hosts"
+PLUGIN_NAME = "ListenBrainzGuidance"
+PLUGIN_TITLE = "Bliss Guidance: ListenBrainz"
+PLUGIN_DESC = "Optional ListenBrainz similarity guidance for compatible Bliss hosts"
 PLUGIN_CREATOR = "Christoph O'Bermair"
 
 

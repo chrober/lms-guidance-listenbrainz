@@ -37,11 +37,11 @@ use lib '.';
     $INC{'Slim/Schema.pm'} = __FILE__;
 }
 
-require 'LastFmGuidance/LibrarySnapshot.pm';
+require 'ListenBrainzGuidance/LibrarySnapshot.pm';
 
 my $directory = tempdir(CLEANUP => 1);
 my $path = "$directory/library-artist-roots-v1.json";
-my $snapshot = Plugins::LastFmGuidance::LibrarySnapshot::write_snapshot($path);
+my $snapshot = Plugins::ListenBrainzGuidance::LibrarySnapshot::write_snapshot($path);
 
 ok(-f $path, 'publishes the immutable library artist snapshot');
 ok(!-e "$path.tmp", 'does not leave a partially written snapshot behind');
@@ -62,5 +62,13 @@ open my $fh, '<', $path or die $!;
 my $stored = decode_json(do { local $/; <$fh> });
 close $fh;
 is_deeply($stored, $snapshot, 'published JSON is the returned frozen snapshot');
+
+my $failure = eval {
+    Plugins::ListenBrainzGuidance::LibrarySnapshot::write_snapshot("$directory/missing/snapshot.json");
+    1;
+};
+ok(!$failure, 'snapshot publication reports an unwritable destination');
+like($@, qr/Cannot write ListenBrainz artist snapshot/, 'snapshot publication error identifies the correct provider');
+unlike($@, qr/Last\.fm/, 'snapshot publication error does not refer to Last.fm');
 
 done_testing;

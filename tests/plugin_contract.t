@@ -47,13 +47,13 @@ use lib '.';
     sub WEBUI { 0 }
 }
 
-require 'LastFmGuidance/Provider.pm';
-$INC{'Plugins/LastFmGuidance/Provider.pm'} = $INC{'LastFmGuidance/Provider.pm'};
-require 'LastFmGuidance/PersistenceLog.pm';
-$INC{'Plugins/LastFmGuidance/PersistenceLog.pm'} = $INC{'LastFmGuidance/PersistenceLog.pm'};
-require 'LastFmGuidance/DeferredPersistence.pm';
-$INC{'Plugins/LastFmGuidance/DeferredPersistence.pm'} = $INC{'LastFmGuidance/DeferredPersistence.pm'};
-require 'LastFmGuidance/Plugin.pm';
+require 'ListenBrainzGuidance/Provider.pm';
+$INC{'Plugins/ListenBrainzGuidance/Provider.pm'} = $INC{'ListenBrainzGuidance/Provider.pm'};
+require 'ListenBrainzGuidance/PersistenceLog.pm';
+$INC{'Plugins/ListenBrainzGuidance/PersistenceLog.pm'} = $INC{'ListenBrainzGuidance/PersistenceLog.pm'};
+require 'ListenBrainzGuidance/DeferredPersistence.pm';
+$INC{'Plugins/ListenBrainzGuidance/DeferredPersistence.pm'} = $INC{'ListenBrainzGuidance/DeferredPersistence.pm'};
+require 'ListenBrainzGuidance/Plugin.pm';
 
 my $cache = tempdir(CLEANUP => 1);
 my (@info, @warnings);
@@ -64,18 +64,18 @@ print {$pending_out} '{"artist":"Pending","returned":1,"stored":1,"excluded_non_
 close $pending_out;
 {
     no warnings 'redefine';
-    *Plugins::LastFmGuidance::Provider::_cache_root = sub { $cache };
-    *Plugins::LastFmGuidance::Provider::_log_info = sub { push @info, $_[0] };
-    *Plugins::LastFmGuidance::Provider::_log_warning = sub { push @warnings, $_[0] };
+    *Plugins::ListenBrainzGuidance::Provider::_cache_root = sub { $cache };
+    *Plugins::ListenBrainzGuidance::Provider::_log_info = sub { push @info, $_[0] };
+    *Plugins::ListenBrainzGuidance::Provider::_log_warning = sub { push @warnings, $_[0] };
 }
-Plugins::LastFmGuidance::Plugin->initPlugin();
+Plugins::ListenBrainzGuidance::Plugin->initPlugin();
 {
-    my $pending_dir = File::Spec->catdir($cache, 'lastfm-guidance.sqlite.pending-artist-writes');
+    my $pending_dir = File::Spec->catdir($cache, 'listenbrainz-guidance.sqlite.pending-artist-writes');
     mkdir $pending_dir or die $!;
     my $temporary = File::Spec->catfile($pending_dir, ('a' x 64) . '.tmp-123');
     open my $temp_out, '>', $temporary or die $!;
     print {$temp_out} '{}'; close $temp_out;
-    ok(Plugins::LastFmGuidance::Plugin::_has_pending_deferred(), 'startup recognizes an interrupted queue write for recovery');
+    ok(Plugins::ListenBrainzGuidance::Plugin::_has_pending_deferred(), 'startup recognizes an interrupted queue write for recovery');
     unlink $temporary;
     rmdir $pending_dir;
 }
@@ -88,13 +88,13 @@ is_deeply($Slim::Control::Request::SUBSCRIPTIONS[1][1], [['rescan']], 'deferred 
     no warnings 'redefine';
     no warnings 'once';
     my $cancelled = 0;
-    local *Plugins::LastFmGuidance::DeferredPersistence::scan_started = sub { ++$cancelled };
+    local *Plugins::ListenBrainzGuidance::DeferredPersistence::scan_started = sub { ++$cancelled };
     $Slim::Control::Request::SUBSCRIPTIONS[1][0]->(bless {done => 1}, 'FakeScanRequest');
     is($cancelled, 0, 'scan completion is not mistaken for a scan start');
     $Slim::Control::Request::SUBSCRIPTIONS[1][0]->(bless {done => 0}, 'FakeScanRequest');
     is($cancelled, 1, 'scan start signals the active drain controller');
 }
-is($info[-1], 'Last.fm: stored 1 of 1 similar artists for "Pending" (0 excluded: not in Lyrion library)', 'startup recovers reports left while the server was down');
+is($info[-1], 'ListenBrainz: stored 1 of 1 similar artists for "Pending" (0 excluded: not in Lyrion library)', 'startup recovers reports left while the server was down');
 ok(!-e $pending, 'startup consumes recovered reports');
 is(scalar @Slim::Utils::Timers::TIMERS, 0, 'plugin does not poll persistence reports while idle');
 my $port_file = File::Spec->catfile($cache, 'persistence-notify-port');
@@ -111,7 +111,7 @@ if (-f $port_file && $Slim::Networking::Select::CALLBACK) {
     my $sender = IO::Socket::INET->new(PeerAddr => '127.0.0.1', PeerPort => $port, Proto => 'udp') or die $!;
     $sender->send('wake');
     $Slim::Networking::Select::CALLBACK->($Slim::Networking::Select::SOCKET);
-    is($info[-1], 'Last.fm: stored 23 of 100 similar artists for "Faun" (77 excluded: not in Lyrion library)', 'notification logs the existing report message');
+    is($info[-1], 'ListenBrainz: stored 23 of 100 similar artists for "Faun" (77 excluded: not in Lyrion library)', 'notification logs the existing report message');
     ok(!-e $report, 'notification consumes the report');
     my $error_report = File::Spec->catfile($cache, 'persistence-errors', 'error-1-2.json');
     open my $error_out, '>', $error_report or die $!;
@@ -119,25 +119,25 @@ if (-f $port_file && $Slim::Networking::Select::CALLBACK) {
     close $error_out;
     $sender->send('wake');
     $Slim::Networking::Select::CALLBACK->($Slim::Networking::Select::SOCKET);
-    is($warnings[-1], 'Last.fm background persistence failed: exceeded the configured storage limit', 'notification preserves the existing warning');
+    is($warnings[-1], 'ListenBrainz background persistence failed: exceeded the configured storage limit', 'notification preserves the existing warning');
     ok(-f File::Spec->catfile($cache, 'persistence-errors', 'last-budget-rejection.json'), 'notification retains the settings-page budget marker');
 }
-my $shutdown = eval { Plugins::LastFmGuidance::Plugin->shutdownPlugin(); 1 };
+my $shutdown = eval { Plugins::ListenBrainzGuidance::Plugin->shutdownPlugin(); 1 };
 ok($shutdown, 'shutdown succeeds without a base shutdown method');
 is(scalar @Slim::Control::Request::UNSUBSCRIPTIONS, 2, 'shutdown unsubscribes deferred persistence and scan-start handler');
 ok(!-e $port_file, 'shutdown removes its notification endpoint');
 is_deeply(
     $Slim::Control::Request::DISPATCH[0][0],
-    ['lastfmguidance', 'graph', '_action'],
+    ['listenbrainzguidance', 'graph', '_action'],
     'plugin registers the background graph-maintenance command',
 );
 
-is(Plugins::LastFmGuidance::Plugin->getDisplayName, 'PLUGIN_LASTFMGUIDANCE_NAME', 'plugin publishes localized display name');
-my $descriptor = Plugins::LastFmGuidance::Plugin->guidance_provider_descriptor_v1;
-is($descriptor->{provider_id}, 'lastfm', 'plugin forwards the public provider descriptor');
+is(Plugins::ListenBrainzGuidance::Plugin->getDisplayName, 'PLUGIN_LISTENBRAINZGUIDANCE_NAME', 'plugin publishes localized display name');
+my $descriptor = Plugins::ListenBrainzGuidance::Plugin->guidance_provider_descriptor_v1;
+is($descriptor->{provider_id}, 'listenbrainz', 'plugin forwards the public provider descriptor');
 
 {
-    package Plugins::LastFmGuidance::GraphJobs;
+    package Plugins::ListenBrainzGuidance::GraphJobs;
     sub perform_action {
         return {
             ok => 1,
@@ -157,7 +157,7 @@ is($descriptor->{provider_id}, 'lastfm', 'plugin forwards the public provider de
         };
     }
     sub status { return { progress => {} } }
-    $INC{'Plugins/LastFmGuidance/GraphJobs.pm'} = __FILE__;
+    $INC{'Plugins/ListenBrainzGuidance/GraphJobs.pm'} = __FILE__;
 
     package GraphCommandRequest;
     sub new { bless { results => {} }, shift }
@@ -168,13 +168,13 @@ is($descriptor->{provider_id}, 'lastfm', 'plugin forwards the public provider de
 
     package main;
     my $request = GraphCommandRequest->new;
-    Plugins::LastFmGuidance::Plugin::_graphCommand($request);
+    Plugins::ListenBrainzGuidance::Plugin::_graphCommand($request);
     is($request->{results}{graph_database_bytes}, 12_345,
         'graph command reports physical SQLite storage separately');
     is($request->{results}{graph_bytes}, 12_345,
         'graph command preserves the existing physical-size field');
     is($request->{results}{graph_retained_lastfm_bytes}, 6_789,
-        'graph command reports retained Last.fm data separately');
+        'graph command reports retained ListenBrainz data separately');
     is($request->{results}{current_artist}, 'Seed Artist',
         'graph command reports the artist currently fetched by the native updater');
     for my $field (qw(finished cancelled budget_exhausted)) {
@@ -186,14 +186,14 @@ is($descriptor->{provider_id}, 'lastfm', 'plugin forwards the public provider de
 {
     no warnings qw(redefine once);
     my @received;
-    local *Plugins::LastFmGuidance::Provider::guidance_provider_process_environment_v1 = sub {
+    local *Plugins::ListenBrainzGuidance::Provider::guidance_provider_process_environment_v1 = sub {
         @received = @_;
-        return { BLISS_GUIDANCE_LASTFM_API_KEY => 'test-key' };
+        return { BLISS_GUIDANCE_LISTENBRAINZ_API_KEY => 'test-key' };
     };
-    my $policy = { lastfm_artist_level => 75 };
+    my $policy = { listenbrainz_artist_level => 75 };
     my $context = { as_of_unix_seconds => 1 };
-    my $environment = Plugins::LastFmGuidance::Plugin->guidance_provider_process_environment_v1($policy, $context);
-    is_deeply($environment, { BLISS_GUIDANCE_LASTFM_API_KEY => 'test-key' }, 'plugin forwards launch-only environment map');
+    my $environment = Plugins::ListenBrainzGuidance::Plugin->guidance_provider_process_environment_v1($policy, $context);
+    is_deeply($environment, { BLISS_GUIDANCE_LISTENBRAINZ_API_KEY => 'test-key' }, 'plugin forwards launch-only environment map');
     is_deeply(\@received, [$policy, $context], 'plugin removes its class invocant before forwarding environment arguments');
 }
 

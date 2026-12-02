@@ -1,0 +1,312 @@
+<style>
+    .listenbrainz-guidance-hidden { display: none; }
+    .listenbrainz-guidance-section-header { cursor: pointer; font-size: 125%; }
+    .listenbrainz-guidance-section-header.shown-section:before { font-family: monospace !important; content: "\25BC\00a0"; }
+    .listenbrainz-guidance-section-header.hidden-section:before { font-family: monospace !important; content: "\25B6\00a0"; }
+</style>
+[% PROCESS settings/header.html %]
+
+[% WRAPPER settingSection %]
+    <p>[% "PLUGIN_LISTENBRAINZGUIDANCE_NOTE" | string %]</p>
+
+    [% UNLESS provider_status.available %]
+        <p style="color:#c9302c">[% "PLUGIN_LISTENBRAINZGUIDANCE_STATUS_UNAVAILABLE" | string(provider_status.reason) %]</p>
+    [% END %]
+
+    <b id="listenbrainz-guidance-defaults-header" class="listenbrainz-guidance-section-header shown-section" role="button" tabindex="0" aria-expanded="true" aria-controls="listenbrainz-guidance-defaults">[% "PLUGIN_LISTENBRAINZGUIDANCE_DEFAULTS" | string %]</b><br/><br/>
+    <div id="listenbrainz-guidance-defaults">
+    <p>[% "PLUGIN_LISTENBRAINZGUIDANCE_DEFAULTS_NOTE" | string %]</p>
+
+    [% WRAPPER settingGroup title="GUIDANCE_LISTENBRAINZ_TRACK_INFLUENCE" desc="GUIDANCE_LISTENBRAINZ_TRACK_INFLUENCE_DESC" %]
+        <input type="number" min="0" max="100" step="1" class="stdedit sliderInput_0_100_1" name="pref_listenbrainz_track_influence" id="listenbrainz_track_influence" value="[% prefs.listenbrainz_track_influence %]" size="5">
+    [% END %]
+
+    [% WRAPPER settingGroup title="GUIDANCE_LISTENBRAINZ_ARTIST_MODE" desc="GUIDANCE_LISTENBRAINZ_ARTIST_MODE_DESC" %]
+        <select class="stdedit" name="pref_listenbrainz_artist_mode" id="listenbrainz_artist_mode">
+            <option value="target_share" [% IF prefs.listenbrainz_artist_mode == 'target_share' %]selected[% END %]>[% "GUIDANCE_LISTENBRAINZ_ARTIST_MODE_TARGET_SHARE" | string %]</option>
+            <option value="bounded_influence" [% IF prefs.listenbrainz_artist_mode == 'bounded_influence' %]selected[% END %]>[% "GUIDANCE_LISTENBRAINZ_ARTIST_MODE_BOUNDED" | string %]</option>
+        </select>
+    [% END %]
+
+    [% WRAPPER settingGroup title="GUIDANCE_LISTENBRAINZ_ARTIST_LEVEL" desc="GUIDANCE_LISTENBRAINZ_ARTIST_LEVEL_DESC" %]
+        <input type="number" min="0" max="100" step="1" class="stdedit sliderInput_0_100_1" name="pref_listenbrainz_artist_level" id="listenbrainz_artist_level" value="[% prefs.listenbrainz_artist_level %]" size="5">
+    [% END %]
+    </div>
+
+    <div id="listenbrainz-guidance-graph-section">
+        <b id="listenbrainz-guidance-graph-content-header" class="listenbrainz-guidance-section-header shown-section" role="button" tabindex="0" aria-expanded="true" aria-controls="listenbrainz-guidance-graph-content">[% "PLUGIN_LISTENBRAINZGUIDANCE_OFFLINE_GRAPH" | string %]</b><br/><br/>
+        <div id="listenbrainz-guidance-graph-content">
+        <p>[% "PLUGIN_LISTENBRAINZGUIDANCE_OFFLINE_GRAPH_DESC" | string %]</p>
+
+        [% WRAPPER settingGroup title="PLUGIN_LISTENBRAINZGUIDANCE_RETRIEVAL_POLICY" desc="PLUGIN_LISTENBRAINZGUIDANCE_RETRIEVAL_POLICY_DESC" %]
+            <select class="stdedit" name="pref_retrieval_policy" id="listenbrainz-guidance-retrieval-policy">
+                <option value="online_with_cache" [% IF prefs.retrieval_policy == 'online_with_cache' %]selected[% END %]>[% "PLUGIN_LISTENBRAINZGUIDANCE_POLICY_ONLINE" | string %]</option>
+                <option value="offline_preferred" [% IF prefs.retrieval_policy == 'offline_preferred' %]selected[% END %]>[% "PLUGIN_LISTENBRAINZGUIDANCE_POLICY_OFFLINE_PREFERRED" | string %]</option>
+            </select>
+        [% END %]
+
+        [% WRAPPER settingGroup title="PLUGIN_LISTENBRAINZGUIDANCE_STORAGE_SCOPE" desc="PLUGIN_LISTENBRAINZGUIDANCE_STORAGE_SCOPE_DESC" %]
+            <select class="stdedit" name="pref_storage_scope" id="listenbrainz-guidance-storage-scope">
+                <option value="all_returned_artists" [% IF prefs.storage_scope == 'all_returned_artists' %]selected[% END %]>[% "PLUGIN_LISTENBRAINZGUIDANCE_SCOPE_ALL" | string %]</option>
+                <option value="local_artists_only" [% IF prefs.storage_scope == 'local_artists_only' %]selected[% END %]>[% "PLUGIN_LISTENBRAINZGUIDANCE_SCOPE_LOCAL" | string %]</option>
+            </select>
+        [% END %]
+
+        [% WRAPPER settingGroup title="PLUGIN_LISTENBRAINZGUIDANCE_ARTIST_RESULT_LIMIT" desc="PLUGIN_LISTENBRAINZGUIDANCE_ARTIST_RESULT_LIMIT_DESC" %]
+            <input type="number" min="1" step="1" class="stdedit optional-number-autosize" name="pref_artist_result_limit" id="listenbrainz-guidance-artist-result-limit" value="[% IF prefs.artist_result_limit %][% prefs.artist_result_limit %][% END %]" placeholder="[% 'PLUGIN_LISTENBRAINZGUIDANCE_ARTIST_LIMIT_UNLIMITED' | string %]" size="8">
+        [% END %]
+
+        [% WRAPPER settingGroup title="PLUGIN_LISTENBRAINZGUIDANCE_ARTIST_REFRESH" desc="PLUGIN_LISTENBRAINZGUIDANCE_ARTIST_REFRESH_DESC" %]
+            <input type="number" min="1" max="4294967295" step="1" class="stdedit optional-number-autosize" name="pref_artist_refresh_days" id="listenbrainz-guidance-artist-refresh" value="[% IF prefs.artist_refresh_days %][% prefs.artist_refresh_days %][% END %]" placeholder="[% 'PLUGIN_LISTENBRAINZGUIDANCE_REFRESH_AUTOMATIC' | string %]" size="8">
+        [% END %]
+
+        [% WRAPPER settingGroup title="PLUGIN_LISTENBRAINZGUIDANCE_EMPTY_ARTIST_REFRESH" desc="PLUGIN_LISTENBRAINZGUIDANCE_EMPTY_ARTIST_REFRESH_DESC" %]
+            <input type="number" min="1" max="4294967295" step="1" class="stdedit optional-number-autosize" name="pref_empty_artist_refresh_days" id="listenbrainz-guidance-empty-artist-refresh" value="[% IF prefs.empty_artist_refresh_days %][% prefs.empty_artist_refresh_days %][% END %]" placeholder="[% 'PLUGIN_LISTENBRAINZGUIDANCE_REFRESH_AUTOMATIC' | string %]" size="8">
+        [% END %]
+
+        [% WRAPPER settingGroup title="PLUGIN_LISTENBRAINZGUIDANCE_DATA_BUDGET" desc="PLUGIN_LISTENBRAINZGUIDANCE_DATA_BUDGET_DESC" %]
+            <input type="number" min="1" step="1" class="stdedit" name="pref_data_budget_mb" id="listenbrainz-guidance-data-budget" value="[% prefs.data_budget_mb %]" size="8">
+        [% END %]
+
+        <div class="settingGroup">
+            <div class="prefHead">[% "PLUGIN_LISTENBRAINZGUIDANCE_GRAPH_STATUS" | string %]</div>
+            <div class="prefs">
+                <p id="listenbrainz-guidance-graph-summary">[% "PLUGIN_LISTENBRAINZGUIDANCE_GRAPH_STATE" | string(graph_status.state || 'missing', graph_status.artists || 0, graph_status.artist_observations || 0, graph_status.database_size || '0 B', graph_status.retained_lastfm_size || '0 B') %]</p>
+                <p id="listenbrainz-guidance-storage-limit-status" [% UNLESS graph_status.budget_full %]style="display:none"[% END %]><b>[% 'PLUGIN_LISTENBRAINZGUIDANCE_STORAGE_FULL' | string %]</b></p>
+                <p id="listenbrainz-guidance-storage-rejection" data-rejected-at="[% graph_status.budget_rejected_at || 0 %]" [% UNLESS graph_status.budget_rejected_at %]style="display:none"[% END %]>[% 'PLUGIN_LISTENBRAINZGUIDANCE_STORAGE_REJECTED' | string %] <span id="listenbrainz-guidance-storage-rejection-time"></span></p>
+                <p id="listenbrainz-guidance-budget-stopped" [% UNLESS graph_job.progress.budget_exhausted %]style="display:none"[% END %]>[% 'PLUGIN_LISTENBRAINZGUIDANCE_UPDATE_BUDGET_STOPPED' | string %]</p>
+                <div id="listenbrainz-guidance-job-status" [% UNLESS graph_job.running || graph_job.paused %]style="display:none"[% END %]>
+                    <table>
+                        <tr><td>[% "PLUGIN_LISTENBRAINZGUIDANCE_JOB_START" | string %]</td><td id="listenbrainz-guidance-job-start" data-start="[% graph_job.started_at || 0 %]"></td></tr>
+                        <tr><td>[% "PLUGIN_LISTENBRAINZGUIDANCE_JOB_DURATION" | string %]</td><td id="listenbrainz-guidance-job-duration" data-duration="[% graph_job.duration || 0 %]"></td></tr>
+                        <tr><td>[% "PLUGIN_LISTENBRAINZGUIDANCE_JOB_STATUS" | string %]</td><td id="listenbrainz-guidance-job-message">[% graph_job.progress.message %]</td></tr>
+                        <tr><td>[% "PLUGIN_LISTENBRAINZGUIDANCE_JOB_PROGRESS" | string %]</td><td id="listenbrainz-guidance-job-progress">[% graph_job.progress.current || 0 %] / [% graph_job.progress.total || 0 %]</td></tr>
+                        <tr><td>[% "PLUGIN_LISTENBRAINZGUIDANCE_JOB_COUNTS" | string %]</td><td id="listenbrainz-guidance-job-counts">[% graph_job.progress.requests || 0 %] / [% graph_job.progress.cached || 0 %] / [% graph_job.progress.changed || 0 %]</td></tr>
+                        <tr><td>[% "PLUGIN_LISTENBRAINZGUIDANCE_JOB_DATA_USAGE" | string %]</td><td id="listenbrainz-guidance-job-data-usage">[% graph_job.progress.retained_lastfm_size || '0 B' %]</td></tr>
+                    </table>
+                </div>
+                <p id="listenbrainz-guidance-job-error" style="color:#c9302c">[% graph_job.error %]</p>
+                <p id="listenbrainz-guidance-cleanup-report"></p>
+                <button class="inputbutton" type="button" id="listenbrainz-guidance-start">[% 'PLUGIN_LISTENBRAINZGUIDANCE_START_UPDATE' | string %]</button>
+                <button class="inputbutton" type="button" id="listenbrainz-guidance-pause" style="display:none">[% 'PLUGIN_LISTENBRAINZGUIDANCE_PAUSE_UPDATE' | string %]</button>
+                <button class="inputbutton" type="button" id="listenbrainz-guidance-resume" style="display:none">[% 'PLUGIN_LISTENBRAINZGUIDANCE_RESUME_UPDATE' | string %]</button>
+                <button class="inputbutton" type="button" id="listenbrainz-guidance-cancel" style="display:none">[% 'PLUGIN_LISTENBRAINZGUIDANCE_CANCEL_UPDATE' | string %]</button>
+                <button class="inputbutton" type="button" id="listenbrainz-guidance-compact">[% 'PLUGIN_LISTENBRAINZGUIDANCE_COMPACT' | string %]</button>
+                <button class="inputbutton" type="button" id="listenbrainz-guidance-delete">[% 'PLUGIN_LISTENBRAINZGUIDANCE_DELETE' | string %]</button>
+            </div>
+        </div>
+        </div>
+    </div>
+[% END %]
+
+<script>
+(function () {
+    function bindSection(id) {
+        var section = document.getElementById(id);
+        var header = document.getElementById(id + '-header');
+        if (!section || !header) return;
+        var storageKey = 'listenbrainz-guidance::' + id;
+        function setShown(shown) {
+            section.classList.toggle('listenbrainz-guidance-hidden', !shown);
+            header.classList.toggle('shown-section', shown);
+            header.classList.toggle('hidden-section', !shown);
+            header.setAttribute('aria-expanded', shown ? 'true' : 'false');
+            try { window.localStorage.setItem(storageKey, shown ? 'true' : 'false'); } catch (e) { }
+        }
+        try {
+            var stored = window.localStorage.getItem(storageKey);
+            if (stored !== null) setShown(stored === 'true');
+        } catch (e) { }
+        function toggle() { setShown(section.classList.contains('listenbrainz-guidance-hidden')); }
+        header.addEventListener('click', toggle);
+        header.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggle(); }
+        });
+    }
+    bindSection('listenbrainz-guidance-defaults');
+    bindSection('listenbrainz-guidance-graph-content');
+    var graph = document.getElementById('listenbrainz-guidance-graph-section');
+    var graphInterval;
+    var graphIntervalDuration = 0;
+    var graphRunning = parseInt('[% graph_job.running || 0 %]', 10) === 1;
+    var graphRefreshInFlight = false;
+    if (!graph) return;
+    function refresh() {
+        setGraphPolling(graphRunning ? 1000 : 5000);
+        refreshGraphStatus();
+    }
+
+    function graphElement(id) { return document.getElementById(id); }
+    function setGraphVisible(id, visible) {
+        var element = graphElement(id);
+        if (element) element.style.display = visible ? '' : 'none';
+    }
+    function formatDuration(seconds) {
+        seconds = parseInt(seconds || 0, 10);
+        return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+            .map(function (value) { return String(value).padStart(2, '0'); }).join(':');
+    }
+    function formatBytes(bytes) {
+        bytes = parseInt(bytes || 0, 10);
+        if (bytes >= 1000000) return (bytes / 1000000).toFixed(1) + ' MB';
+        if (bytes >= 1000) return (bytes / 1000).toFixed(1) + ' kB';
+        return bytes + ' B';
+    }
+    function formatStart(epoch) {
+        if (parseInt(epoch || 0, 10) <= 0) return '';
+        var date = new Date(parseInt(epoch, 10) * 1000);
+        return date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+    }
+    function formatInitialJobTiming() {
+        var start = graphElement('listenbrainz-guidance-job-start');
+        var duration = graphElement('listenbrainz-guidance-job-duration');
+        if (start) start.textContent = formatStart(start.getAttribute('data-start'));
+        if (duration) duration.textContent = formatDuration(duration.getAttribute('data-duration'));
+        var rejection = graphElement('listenbrainz-guidance-storage-rejection');
+        var rejectionTime = graphElement('listenbrainz-guidance-storage-rejection-time');
+        if (rejection && rejectionTime) rejectionTime.textContent = formatStart(rejection.getAttribute('data-rejected-at'));
+    }
+    function setGraphPolling(duration) {
+        if (graphInterval && graphIntervalDuration === duration) return;
+        if (graphInterval) clearInterval(graphInterval);
+        graphIntervalDuration = duration;
+        graphInterval = setInterval(refreshGraphStatus, duration);
+    }
+    function stopGraphPolling() {
+        if (graphInterval) clearInterval(graphInterval);
+        graphInterval = undefined;
+        graphIntervalDuration = 0;
+    }
+    async function graphAction(action) {
+        var message = JSON.stringify({
+            id: 1,
+            method: 'slim.request',
+            params: ['', ['listenbrainzguidance', 'graph', action]]
+        });
+        var response = await fetch('/jsonrpc.js', {
+            method: 'post',
+            headers: {'Content-Type': 'application/json', 'Origin': window.location.hostname},
+            body: message
+        });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.json();
+    }
+    function renderGraphStatus(result) {
+        if (!result) return;
+        graphRunning = parseInt(result.running || 0, 10) === 1;
+        var paused = parseInt(result.paused || 0, 10) === 1;
+        var hasJob = graphRunning || paused;
+        var budgetBytes = Number(result.graph_budget_bytes || 0);
+        var usedBytes = Number(graphRunning ? result.retained_lastfm_bytes : result.graph_retained_lastfm_bytes);
+        setGraphVisible('listenbrainz-guidance-storage-limit-status', !!result.graph_state && budgetBytes > 0 && usedBytes >= budgetBytes);
+        setGraphVisible('listenbrainz-guidance-budget-stopped', !!Number(result.budget_exhausted));
+        setGraphVisible('listenbrainz-guidance-storage-rejection', !!Number(result.graph_budget_rejected_at));
+        if (graphElement('listenbrainz-guidance-storage-rejection-time')) graphElement('listenbrainz-guidance-storage-rejection-time').textContent = formatStart(result.graph_budget_rejected_at);
+        setGraphVisible('listenbrainz-guidance-job-status', hasJob);
+        setGraphVisible('listenbrainz-guidance-start', !graphRunning && !paused);
+        setGraphVisible('listenbrainz-guidance-pause', graphRunning);
+        setGraphVisible('listenbrainz-guidance-resume', !graphRunning && paused);
+        setGraphVisible('listenbrainz-guidance-cancel', graphRunning);
+        if (graphElement('listenbrainz-guidance-compact')) graphElement('listenbrainz-guidance-compact').disabled = graphRunning;
+        if (graphElement('listenbrainz-guidance-delete')) graphElement('listenbrainz-guidance-delete').disabled = graphRunning;
+        if (graphElement('listenbrainz-guidance-job-start')) graphElement('listenbrainz-guidance-job-start').textContent = formatStart(result.start);
+        if (graphElement('listenbrainz-guidance-job-duration')) graphElement('listenbrainz-guidance-job-duration').textContent = formatDuration(result.duration);
+        if (graphElement('listenbrainz-guidance-job-message')) graphElement('listenbrainz-guidance-job-message').textContent = result.message || '';
+        if (graphElement('listenbrainz-guidance-job-progress')) graphElement('listenbrainz-guidance-job-progress').textContent = (result.current || 0) + ' / ' + (result.total || 0);
+        if (graphElement('listenbrainz-guidance-job-counts')) graphElement('listenbrainz-guidance-job-counts').textContent = (result.requests || 0) + ' / ' + (result.cached || 0) + ' / ' + (result.changed || 0);
+        if (graphElement('listenbrainz-guidance-job-data-usage')) graphElement('listenbrainz-guidance-job-data-usage').textContent = formatBytes(result.retained_lastfm_bytes);
+        if (graphElement('listenbrainz-guidance-job-error')) graphElement('listenbrainz-guidance-job-error').textContent = result.error || '';
+        if (graphElement('listenbrainz-guidance-cleanup-report')) {
+            graphElement('listenbrainz-guidance-cleanup-report').textContent = result.cleanup_done
+                ? '[% "PLUGIN_LISTENBRAINZGUIDANCE_COMPACT_REPORT" | string %]'.replace('%1', result.repaired_names || 0).replace('%2', result.removed_orphans || 0).replace('%3', result.ambiguous_names || 0)
+                : '';
+        }
+        if (result.graph_state && graphElement('listenbrainz-guidance-graph-summary')) {
+            graphElement('listenbrainz-guidance-graph-summary').textContent = '[% "PLUGIN_LISTENBRAINZGUIDANCE_GRAPH_STATE_JS" | string %]'
+                .replace('%10', result.graph_reciprocal_pairs || 0)
+                .replace('%1', result.graph_state).replace('%2', result.graph_artists || 0)
+                .replace('%3', result.graph_observations || 0).replace('%4', formatBytes(result.graph_database_bytes))
+                .replace('%5', formatBytes(result.graph_retained_lastfm_bytes))
+                .replace('%6', result.graph_covered_artists || 0).replace('%7', result.graph_library_artists || 0)
+                .replace('%8', result.graph_external_artists || 0).replace('%9', result.graph_artist_edges || 0);
+        }
+        setGraphPolling(graphRunning ? 1000 : 5000);
+    }
+    function refreshGraphStatus() {
+        if (graphRefreshInFlight) return;
+        graphRefreshInFlight = true;
+        graphAction('status').then(function (response) {
+            renderGraphStatus(response && response.result);
+        }).catch(function (error) {
+            if (graphElement('listenbrainz-guidance-job-error')) graphElement('listenbrainz-guidance-job-error').textContent = error.message;
+        }).finally(function () { graphRefreshInFlight = false; });
+    }
+    function bindGraphAction(id, action) {
+        var button = graphElement(id);
+        if (!button) return;
+        button.addEventListener('click', function () {
+            if (action === 'compact' && !window.confirm('[% "PLUGIN_LISTENBRAINZGUIDANCE_COMPACT_CONFIRM" | string %]')) return;
+            button.disabled = true;
+            graphAction(action).then(function (response) {
+                renderGraphStatus(response && response.result);
+            }).catch(function (error) {
+                if (graphElement('listenbrainz-guidance-job-error')) graphElement('listenbrainz-guidance-job-error').textContent = error.message;
+            }).finally(function () { button.disabled = false; });
+        });
+    }
+    bindGraphAction('listenbrainz-guidance-start', 'start');
+    bindGraphAction('listenbrainz-guidance-pause', 'pause');
+    bindGraphAction('listenbrainz-guidance-resume', 'resume');
+    bindGraphAction('listenbrainz-guidance-cancel', 'cancel');
+    bindGraphAction('listenbrainz-guidance-compact', 'compact');
+    var deleteButton = graphElement('listenbrainz-guidance-delete');
+    if (deleteButton) {
+        deleteButton.addEventListener('click', function () {
+            if (!window.confirm('[% "PLUGIN_LISTENBRAINZGUIDANCE_DELETE_CONFIRM" | string %]')) return;
+            deleteButton.disabled = true;
+            graphAction('delete').then(function (response) {
+                renderGraphStatus(response && response.result);
+            }).catch(function (error) {
+                if (graphElement('listenbrainz-guidance-job-error')) graphElement('listenbrainz-guidance-job-error').textContent = error.message;
+            }).finally(function () { deleteButton.disabled = false; });
+        });
+    }
+    formatInitialJobTiming();
+    refresh();
+}());
+</script>
+
+[% PROCESS settings/footer.html %]
+
+<script type="text/javascript">
+  function sizeOptionalNumberFields() {
+    var inputs = document.querySelectorAll('input.optional-number-autosize');
+    var canvas = document.createElement('canvas');
+    var context = canvas.getContext('2d');
+    if (!context) return;
+    var updates = [];
+    Array.prototype.forEach.call(inputs, function (input) {
+      function update() {
+        var style = window.getComputedStyle(input);
+        var placeholderStyle = window.getComputedStyle(input, '::placeholder');
+        context.font = placeholderStyle.font || style.font;
+        var placeholderWidth = context.measureText(input.placeholder || '').width;
+        context.font = style.font;
+        var valueWidth = context.measureText(input.value || '').width;
+        var decoration = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0)
+          + (parseFloat(style.borderLeftWidth) || 0) + (parseFloat(style.borderRightWidth) || 0);
+        input.style.boxSizing = 'border-box';
+        input.style.minWidth = '0';
+        input.style.maxWidth = '100%';
+        input.style.width = Math.ceil(Math.max(placeholderWidth, valueWidth) + decoration + 32) + 'px';
+      }
+      input.addEventListener('input', update);
+      updates.push(update);
+      update();
+    });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { updates.forEach(function (update) { update(); }); });
+    }
+  }
+  window.addEventListener('load', sizeOptionalNumberFields);
+</script>

@@ -5,7 +5,7 @@ use File::Spec;
 use Test::More;
 
 my $root = File::Spec->catdir($Bin, '..');
-my $pin_path = File::Spec->catfile($root, 'LastFmGuidance', 'Bin', 'NATIVE_RELEASE');
+my $pin_path = File::Spec->catfile($root, 'ListenBrainzGuidance', 'Bin', 'NATIVE_RELEASE');
 my $workflow_path = File::Spec->catfile($root, '.github', 'workflows', 'release.yml');
 
 ok(-f $pin_path, 'native release pin is tracked with the plugin source');
@@ -26,7 +26,7 @@ close $workflow_fh;
 
 like(
     $workflow,
-    qr{LastFmGuidance/Bin/NATIVE_RELEASE},
+    qr{ListenBrainzGuidance/Bin/NATIVE_RELEASE},
     'release workflow reads the tracked native release pin',
 );
 unlike(

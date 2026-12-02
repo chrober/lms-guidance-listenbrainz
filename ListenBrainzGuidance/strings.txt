@@ -1,0 +1,235 @@
+PLUGIN_LISTENBRAINZGUIDANCE_NAME
+	EN	Bliss Guidance: ListenBrainz
+	DE	Bliss Guidance: ListenBrainz
+
+PLUGIN_LISTENBRAINZGUIDANCE_DESC
+	EN	Optional ListenBrainz similarity guidance for compatible Bliss hosts
+	DE	Optionale ListenBrainz-Ähnlichkeitsgewichtung für kompatible Bliss-Plugins
+
+DEBUG_PLUGIN_LISTENBRAINZGUIDANCE
+	EN	Bliss Guidance: ListenBrainz
+	DE	Bliss Guidance: ListenBrainz
+
+PLUGIN_LISTENBRAINZGUIDANCE_NOTE
+	EN	This provider contributes optional ListenBrainz similar-track and similar-artist evidence. Hosts discover it automatically, but keep it disabled until you enable it in each host's settings.
+	DE	Dieses Gewichtungs-Plugin stellt optionale ListenBrainz-Informationen zu ähnlichen Titeln und Interpreten bereit. Kompatible Plugins erkennen es automatisch; es bleibt jedoch deaktiviert, bis es in deren Einstellungen aktiviert wird.
+
+PLUGIN_LISTENBRAINZGUIDANCE_STATUS
+	EN	Provider status
+	DE	Anbieterstatus
+
+PLUGIN_LISTENBRAINZGUIDANCE_STATUS_AVAILABLE
+	EN	The Last.fm guidance provider is available.
+	DE	Der Last.fm-Gewichtungsanbieter ist verfügbar.
+
+PLUGIN_LISTENBRAINZGUIDANCE_STATUS_UNAVAILABLE
+	EN	The provider is not available (%s).
+	DE	Der Anbieter ist nicht verfügbar (%s).
+
+PLUGIN_LISTENBRAINZGUIDANCE_CONNECTION
+	EN	Last.fm connection
+	DE	Last.fm-Verbindung
+
+PLUGIN_LISTENBRAINZGUIDANCE_DEFAULTS
+	EN	Default guidance policy
+	DE	Standardeinstellungen für die Gewichtung
+
+PLUGIN_LISTENBRAINZGUIDANCE_DEFAULTS_NOTE
+	EN	These defaults apply when a host enables this provider without overriding an individual control. A host may show its own effective values for a job.
+	DE	Diese Standardwerte gelten, wenn ein Plugin diesen Anbieter aktiviert und den jeweiligen Wert nicht überschreibt. Ein Plugin kann für einen Auftrag eigene wirksame Werte anzeigen.
+
+GUIDANCE_LISTENBRAINZ_TRACK_INFLUENCE
+	EN	Similar-track guidance (%)
+	DE	Gewichtung ähnlicher Titel (%)
+
+GUIDANCE_LISTENBRAINZ_TRACK_INFLUENCE_DESC
+	EN	Zero disables similar-track guidance. Higher values give a bounded boost to candidates supported by ListenBrainz similar-track evidence.
+	DE	Null deaktiviert die Gewichtung ähnlicher Titel. Höhere Werte verstärken Kandidaten mit ListenBrainz-Hinweisen auf ähnliche Titel innerhalb eines begrenzten Rahmens.
+
+GUIDANCE_LISTENBRAINZ_ARTIST_MODE
+	EN	How similar-artist matches affect candidates
+	DE	Einfluss ähnlicher Interpreten auf Kandidaten
+
+GUIDANCE_LISTENBRAINZ_ARTIST_MODE_DESC
+	EN	<b>Target share:</b> Aims for the chosen percentage of selected tracks to have ListenBrainz artist support, when suitable candidates are available. This can outweigh other optional criteria.<br/><br/><b>Per-candidate boost:</b> Gives each supported candidate a bounded boost alongside other optional criteria; it does not aim for a particular share.
+	DE	<b>Zielanteil:</b> Strebt den gewählten Anteil von Titeln mit ListenBrainz-Interpretenempfehlung unter den ausgewählten Titeln an, sofern geeignete Kandidaten vorhanden sind. Dabei kann der Zielanteil andere optionale Kriterien überlagern.<br/><br/><b>Verstärkung pro Kandidat:</b> Verstärkt jeden empfohlenen Kandidaten begrenzt und berücksichtigt dabei auch andere optionale Kriterien; ein bestimmter Anteil wird nicht angestrebt.
+
+GUIDANCE_LISTENBRAINZ_ARTIST_MODE_TARGET_SHARE
+	EN	Target share
+	DE	Zielanteil
+
+GUIDANCE_LISTENBRAINZ_ARTIST_MODE_BOUNDED
+	EN	Per-candidate boost
+	DE	Verstärkung pro Kandidat
+
+GUIDANCE_LISTENBRAINZ_ARTIST_LEVEL
+	EN	Similar-artist guidance (%)
+	DE	Gewichtung ähnlicher Interpreten (%)
+
+GUIDANCE_LISTENBRAINZ_ARTIST_LEVEL_DESC
+	EN	The target share in Target share mode, or the maximum bounded boost in Per-candidate boost mode. Zero disables similar-artist guidance.
+	DE	Der Zielanteil im Modus „Zielanteil“ beziehungsweise die maximale begrenzte Verstärkung im Modus „Verstärkung pro Kandidat“. Null deaktiviert die Gewichtung ähnlicher Interpreten.
+
+PLUGIN_LISTENBRAINZGUIDANCE_OFFLINE_GRAPH
+	EN	Offline ListenBrainz artist graph
+	DE	Offline-Interpretennetz von ListenBrainz
+
+PLUGIN_LISTENBRAINZGUIDANCE_OFFLINE_GRAPH_DESC
+	EN	Store similar-artist results in a provider-owned SQLite graph. The background update checks library artists with MusicBrainz IDs and can be cancelled.
+	DE	Ergebnisse zu ähnlichen Interpreten in einer SQLite-Datenbank speichern. Die Aktualisierung prüft im Hintergrund Interpreten mit MusicBrainz-ID und kann abgebrochen werden.
+
+PLUGIN_LISTENBRAINZGUIDANCE_RETRIEVAL_POLICY
+	EN	Retrieval policy
+	DE	Abrufstrategie
+
+PLUGIN_LISTENBRAINZGUIDANCE_RETRIEVAL_POLICY_DESC
+	EN	<b>Online with cache:</b> Revalidates stale data online before use.<br/><br/><b>Offline preferred:</b> Also tries online for missing or stale data, but falls back to stale artist data if the lookup fails.
+	DE	<b>Online mit Cache:</b> Überprüft veraltete Daten vor der Verwendung erneut online.<br/><br/><b>Offline bevorzugen:</b> Fragt bei fehlenden oder veralteten Daten ebenfalls online ab, verwendet bei einem Fehler aber vorhandene ältere Interpretendaten.
+
+PLUGIN_LISTENBRAINZGUIDANCE_POLICY_ONLINE
+	EN	Online with cache
+	DE	Online mit Cache
+
+PLUGIN_LISTENBRAINZGUIDANCE_POLICY_OFFLINE_PREFERRED
+	EN	Offline preferred
+	DE	Offline bevorzugen
+
+PLUGIN_LISTENBRAINZGUIDANCE_STORAGE_SCOPE
+	EN	Stored artist scope
+	DE	Umfang der gespeicherten Interpreten
+
+PLUGIN_LISTENBRAINZGUIDANCE_STORAGE_SCOPE_DESC
+	EN	<b>Store all returned artists:</b> Retains all artists returned by ListenBrainz.<br/><br/><b>Store only artists in the Lyrion library:</b> Retains only artists present in the current Lyrion library.
+	DE	<b>Alle zurückgegebenen Interpreten speichern:</b> Speichert alle von ListenBrainz zurückgegebenen Interpreten.<br/><br/><b>Nur Interpreten der Lyrion-Mediathek speichern:</b> Speichert nur Interpreten, die in der aktuellen Lyrion-Mediathek enthalten sind.
+
+PLUGIN_LISTENBRAINZGUIDANCE_SCOPE_ALL
+	EN	Store all returned artists
+	DE	Alle zurückgegebenen Interpreten speichern
+
+PLUGIN_LISTENBRAINZGUIDANCE_SCOPE_LOCAL
+	EN	Store only artists in the Lyrion library
+	DE	Nur Interpreten der Lyrion-Mediathek speichern
+
+PLUGIN_LISTENBRAINZGUIDANCE_ARTIST_RESULT_LIMIT
+	EN	Similar artists stored per source
+	DE	Gespeicherte ähnliche Interpreten pro Ausgangsinterpret
+
+PLUGIN_LISTENBRAINZGUIDANCE_ARTIST_RESULT_LIMIT_DESC
+	EN	Store up to this many similar artists per source artist. Leave empty to store all results returned by ListenBrainz.
+	DE	Für jeden Ausgangsinterpreten höchstens diese Anzahl ähnlicher Interpreten speichern. Leer lassen, um alle von ListenBrainz gelieferten Ergebnisse zu speichern.
+
+PLUGIN_LISTENBRAINZGUIDANCE_ARTIST_LIMIT_UNLIMITED
+	EN	Unlimited
+	DE	Unbegrenzt
+
+PLUGIN_LISTENBRAINZGUIDANCE_ARTIST_REFRESH
+	EN	Refresh artists with results after (days)
+	DE	Interpreten mit Ergebnissen aktualisieren nach (Tagen)
+
+PLUGIN_LISTENBRAINZGUIDANCE_ARTIST_REFRESH_DESC
+	EN	Recheck a result after this many days since it was last validated. Leave empty to use the HTTP cache lifetime, or 30 days if none is available. This does not start updates automatically.
+	DE	Ein Ergebnis nach dieser Anzahl Tage seit der letzten Prüfung erneut abfragen. Leer lassen, um die HTTP-Cache-Gültigkeit zu verwenden, andernfalls 30 Tage. Dadurch werden keine Aktualisierungen automatisch gestartet.
+
+PLUGIN_LISTENBRAINZGUIDANCE_EMPTY_ARTIST_REFRESH
+	EN	Retry artists without results after (days)
+	DE	Interpreten ohne Ergebnisse erneut abfragen nach (Tagen)
+
+PLUGIN_LISTENBRAINZGUIDANCE_EMPTY_ARTIST_REFRESH_DESC
+	EN	Recheck an empty result after this many days since it was last validated. Leave empty to use the HTTP cache lifetime, or 7 days if none is available. This does not start updates automatically.
+	DE	Ein leeres Ergebnis nach dieser Anzahl Tage seit der letzten Prüfung erneut abfragen. Leer lassen, um die HTTP-Cache-Gültigkeit zu verwenden, andernfalls 7 Tage. Dadurch werden keine Aktualisierungen automatisch gestartet.
+
+PLUGIN_LISTENBRAINZGUIDANCE_REFRESH_AUTOMATIC
+	EN	Automatic
+	DE	Automatisch
+
+PLUGIN_LISTENBRAINZGUIDANCE_DATA_BUDGET
+	EN	Retained similarity data limit (MB)
+	DE	Limit für gespeicherte Ähnlichkeitsdaten (MB)
+
+PLUGIN_LISTENBRAINZGUIDANCE_DATA_BUDGET_DESC
+	EN	Maximum retained artist and temporary track similarity data, in decimal MB. The default is 100 MB.
+	DE	Maximal gespeicherte Interpreten- und temporäre Titelähnlichkeitsdaten in dezimalen MB. Der Standardwert beträgt 100 MB.
+
+PLUGIN_LISTENBRAINZGUIDANCE_GRAPH_STATUS
+	EN	Library update status
+	DE	Status der Mediatheksaktualisierung
+
+PLUGIN_LISTENBRAINZGUIDANCE_GRAPH_STATE
+	EN	State: %s; artists: %s; updated roots: %s; SQLite storage: %s; retained ListenBrainz data: %s
+	DE	Status: %s; Interpreten: %s; aktualisierte Ausgangsinterpreten: %s; SQLite-Speicher: %s; gespeicherte ListenBrainz-Daten: %s
+
+PLUGIN_LISTENBRAINZGUIDANCE_GRAPH_STATE_JS
+	EN	State: %1; artists: %2; updated roots: %3; SQLite storage: %4; retained ListenBrainz data: %5; library coverage: %6/%7; external artists: %8; artist edges: %9; reciprocal pairs: %10
+	DE	Status: %1; Interpreten: %2; aktualisierte Ausgangsinterpreten: %3; SQLite-Speicher: %4; gespeicherte ListenBrainz-Daten: %5; Mediatheksabdeckung: %6/%7; externe Interpreten: %8; Interpretenbeziehungen: %9; gegenseitige Paare: %10
+
+PLUGIN_LISTENBRAINZGUIDANCE_STORAGE_FULL
+	EN	The retained ListenBrainz data has reached the configured storage limit. Further additions may be rejected until space is freed or the limit is raised.
+	DE	Die gespeicherten ListenBrainz-Daten haben das konfigurierte Speicherlimit erreicht. Weitere Einträge können abgelehnt werden, bis Speicher freigegeben oder das Limit erhöht wird.
+
+PLUGIN_LISTENBRAINZGUIDANCE_STORAGE_REJECTED
+	EN	A background write was rejected because it exceeded the configured storage limit. Last rejection:
+	DE	Ein Speichervorgang im Hintergrund wurde abgelehnt, weil er das konfigurierte Speicherlimit überschritten hätte. Letzte Ablehnung:
+
+PLUGIN_LISTENBRAINZGUIDANCE_UPDATE_BUDGET_STOPPED
+	EN	The last library update stopped because the next result would exceed the configured ListenBrainz data limit. Free space or raise the limit before updating again.
+	DE	Die letzte Bibliotheksaktualisierung wurde gestoppt, weil das nächste Ergebnis das konfigurierte Limit für ListenBrainz-Daten überschreiten würde. Gib Speicher frei oder erhöhe das Limit, bevor du die Aktualisierung erneut startest.
+
+PLUGIN_LISTENBRAINZGUIDANCE_JOB_START
+	EN	Start:
+	DE	Start:
+
+PLUGIN_LISTENBRAINZGUIDANCE_JOB_DURATION
+	EN	Duration:
+	DE	Dauer:
+
+PLUGIN_LISTENBRAINZGUIDANCE_JOB_STATUS
+	EN	Status:
+	DE	Status:
+
+PLUGIN_LISTENBRAINZGUIDANCE_JOB_DATA_USAGE
+	EN	Retained ListenBrainz artist-relation data:
+	DE	Gespeicherte ListenBrainz-Interpretenbeziehungen:
+
+PLUGIN_LISTENBRAINZGUIDANCE_JOB_PROGRESS
+	EN	Progress:
+	DE	Fortschritt:
+
+PLUGIN_LISTENBRAINZGUIDANCE_JOB_COUNTS
+	EN	Requests / cached / changed:
+	DE	Anfragen / zwischengespeichert / geändert:
+
+PLUGIN_LISTENBRAINZGUIDANCE_START_UPDATE
+	EN	Update offline ListenBrainz library
+	DE	Offline-ListenBrainz-Mediathek aktualisieren
+
+PLUGIN_LISTENBRAINZGUIDANCE_PAUSE_UPDATE
+	EN	Pause update
+	DE	Aktualisierung pausieren
+
+PLUGIN_LISTENBRAINZGUIDANCE_RESUME_UPDATE
+	EN	Resume update
+	DE	Aktualisierung fortsetzen
+
+PLUGIN_LISTENBRAINZGUIDANCE_CANCEL_UPDATE
+	EN	Cancel update
+	DE	Aktualisierung abbrechen
+
+PLUGIN_LISTENBRAINZGUIDANCE_COMPACT
+	EN	Clean up and compact stored data
+	DE	Gespeicherte Daten bereinigen und komprimieren
+
+PLUGIN_LISTENBRAINZGUIDANCE_COMPACT_CONFIRM
+	EN	Clean up artist records and compact the offline database? Unreferenced artists are removed, unambiguous malformed names are corrected, and relations outside the saved storage scope or result limit are removed.
+	DE	Interpretendaten bereinigen und die Offline-Datenbank komprimieren? Nicht referenzierte Interpreten und Beziehungen außerhalb des gespeicherten Umfangs oder Ergebnislimits werden entfernt. Eindeutig fehlerhafte Namen werden korrigiert.
+
+PLUGIN_LISTENBRAINZGUIDANCE_COMPACT_REPORT
+	EN	Cleanup complete: %1 names repaired; %2 unreferenced artists removed; %3 ambiguous names left unchanged.
+	DE	Bereinigung abgeschlossen: %1 Namen korrigiert; %2 nicht referenzierte Interpreten entfernt; %3 mehrdeutige Namen unverändert belassen.
+
+PLUGIN_LISTENBRAINZGUIDANCE_DELETE
+	EN	Delete offline data
+	DE	Offline-Daten löschen
+
+PLUGIN_LISTENBRAINZGUIDANCE_DELETE_CONFIRM
+	EN	Delete the offline ListenBrainz SQLite graph and temporary cache? Guidance defaults will be kept.
+	DE	Die Offline-ListenBrainz-SQLite-Datenbank und den temporären Cache löschen? Die Standardeinstellungen bleiben erhalten.

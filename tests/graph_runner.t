@@ -6,7 +6,7 @@ use Test::More;
 my $directory = tempdir(CLEANUP => 1);
 my $stdout_path = "$directory/progress.jsonl";
 my $stderr_path = "$directory/progress.jsonl.err";
-my $runner = 'LastFmGuidance/GraphRunner.pl';
+my $runner = 'ListenBrainzGuidance/GraphRunner.pl';
 
 my $exit = system(
     $^X,

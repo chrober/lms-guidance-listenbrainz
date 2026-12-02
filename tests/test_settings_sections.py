@@ -22,16 +22,15 @@ class SettingsSections(HTMLParser):
 
 
 class SettingsSectionTest(unittest.TestCase):
-    def test_source_and_key_are_separate_from_guidance_defaults(self):
-        path = Path('LastFmGuidance/HTML/EN/plugins/LastFmGuidance/settings/lastfmguidance.html')
+    def test_listenbrainz_requires_no_lastfm_source_or_api_key_controls(self):
+        path = Path('ListenBrainzGuidance/HTML/EN/plugins/ListenBrainzGuidance/settings/listenbrainzguidance.html')
         sections = SettingsSections()
         sections.feed(path.read_text(encoding='utf-8'))
         for field in ('pref_source', 'pref_api_key_source', 'pref_api_key'):
-            self.assertIn('lastfm-guidance-connection', sections.fields[field])
-            self.assertNotIn('lastfm-guidance-defaults', sections.fields[field])
-        for field in ('pref_lastfm_track_influence', 'pref_lastfm_artist_mode', 'pref_lastfm_artist_level'):
-            self.assertIn('lastfm-guidance-defaults', sections.fields[field])
-            self.assertNotIn('lastfm-guidance-connection', sections.fields[field])
+            self.assertNotIn(field, sections.fields)
+        for field in ('pref_listenbrainz_track_influence', 'pref_listenbrainz_artist_mode', 'pref_listenbrainz_artist_level'):
+            self.assertIn('listenbrainz-guidance-defaults', sections.fields[field])
+            self.assertNotIn('listenbrainz-guidance-connection', sections.fields[field])
 
 
 if __name__ == '__main__':

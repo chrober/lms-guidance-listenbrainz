@@ -1,12 +1,12 @@
 use strict;
 use warnings;
 use Test::More;
-require './LastFmGuidance/DeferredPersistence.pm';
+require './ListenBrainzGuidance/DeferredPersistence.pm';
 
 my ($scanning, $pending, $alive, $launches, $cancelled, $scheduled, $listener, $unsubscribed) = (0, 0, 0, 0, 0, 0);
 my @timers;
 my $cleanups = 0;
-my $runtime = Plugins::LastFmGuidance::DeferredPersistence->new(
+my $runtime = Plugins::ListenBrainzGuidance::DeferredPersistence->new(
     is_scanning => sub { $scanning }, has_pending => sub { $pending },
     launch => sub { ++$launches; $alive = 1; return bless {}, 'FakeDeferredProcess' },
     subscribe => sub { $listener = shift }, unsubscribe => sub { $unsubscribed++ },
@@ -37,7 +37,7 @@ is($cleanups, 2, 'cancelled worker request is cleaned up');
 $runtime->stop;
 is($unsubscribed, 1, 'shutdown unsubscribes from scan notifications');
 my ($start_cancel, @start_timers) = (0);
-my $start_runtime = Plugins::LastFmGuidance::DeferredPersistence->new(
+my $start_runtime = Plugins::ListenBrainzGuidance::DeferredPersistence->new(
     is_scanning => sub { 0 }, has_pending => sub { 1 },
     launch => sub { return bless {}, 'StartScanProcess' },
     subscribe => sub {}, unsubscribe => sub {}, schedule => sub { push @start_timers, $_[0] },
@@ -48,7 +48,7 @@ $start_runtime->start;
 $start_runtime->scan_started;
 is($start_cancel, 1, 'a scan-start notification cancels an active drain immediately');
 my (@signal_timers, @errors);
-my $signal_runtime = Plugins::LastFmGuidance::DeferredPersistence->new(
+my $signal_runtime = Plugins::ListenBrainzGuidance::DeferredPersistence->new(
     is_scanning => sub { 0 }, has_pending => sub { 1 },
     launch => sub { return bless {}, 'SignalledDeferredProcess' },
     subscribe => sub {}, unsubscribe => sub {}, schedule => sub { push @signal_timers, $_[0] },

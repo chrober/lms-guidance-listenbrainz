@@ -7,9 +7,9 @@ use File::Spec;
 use File::Temp qw(tempdir);
 use FindBin;
 
-my $source = File::Spec->catdir($FindBin::Bin, '..', 'LastFmGuidance');
+my $source = File::Spec->catdir($FindBin::Bin, '..', 'ListenBrainzGuidance');
 my $stage = tempdir(CLEANUP => 1);
-my $installed = File::Spec->catdir($stage, 'Plugins', 'LastFmGuidance');
+my $installed = File::Spec->catdir($stage, 'Plugins', 'ListenBrainzGuidance');
 make_path($installed);
 for my $file (qw(Plugin.pm Provider.pm PersistenceLog.pm DeferredPersistence.pm Settings.pm strings.txt)) {
     copy(File::Spec->catfile($source, $file), File::Spec->catfile($installed, $file))
@@ -47,9 +47,9 @@ unshift @INC, $stage;
     sub WEBUI { 0 }
 }
 
-require Plugins::LastFmGuidance::Plugin;
-require Plugins::LastFmGuidance::DeferredPersistence;
-is(Plugins::LastFmGuidance::Plugin->getDisplayName, 'PLUGIN_LASTFMGUIDANCE_NAME', 'plugin loads from the Lyrion Plugins/LastFmGuidance install layout');
-is(Plugins::LastFmGuidance::Plugin->guidance_provider_descriptor_v1->{provider_id}, 'lastfm', 'installed plugin loads its companion provider module');
+require Plugins::ListenBrainzGuidance::Plugin;
+require Plugins::ListenBrainzGuidance::DeferredPersistence;
+is(Plugins::ListenBrainzGuidance::Plugin->getDisplayName, 'PLUGIN_LISTENBRAINZGUIDANCE_NAME', 'plugin loads from the Lyrion Plugins/ListenBrainzGuidance install layout');
+is(Plugins::ListenBrainzGuidance::Plugin->guidance_provider_descriptor_v1->{provider_id}, 'listenbrainz', 'installed plugin loads its companion provider module');
 
 done_testing;

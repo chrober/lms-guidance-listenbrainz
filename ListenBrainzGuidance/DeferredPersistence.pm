@@ -1,4 +1,4 @@
-package Plugins::LastFmGuidance::DeferredPersistence;
+package Plugins::ListenBrainzGuidance::DeferredPersistence;
 
 use strict;
 use warnings;

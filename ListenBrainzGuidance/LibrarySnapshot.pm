@@ -1,4 +1,4 @@
-package Plugins::LastFmGuidance::LibrarySnapshot;
+package Plugins::ListenBrainzGuidance::LibrarySnapshot;
 
 use strict;
 use warnings;
@@ -42,11 +42,11 @@ sub write_snapshot {
         artists => \@artists,
     };
     my $temporary = $path . '.tmp';
-    open my $fh, '>', $temporary or die "Cannot write Last.fm artist snapshot: $!";
+    open my $fh, '>', $temporary or die "Cannot write ListenBrainz artist snapshot: $!";
     binmode $fh;
     print {$fh} encode_json($snapshot);
-    close $fh or die "Cannot finish Last.fm artist snapshot: $!";
-    rename $temporary, $path or die "Cannot publish Last.fm artist snapshot: $!";
+    close $fh or die "Cannot finish ListenBrainz artist snapshot: $!";
+    rename $temporary, $path or die "Cannot publish ListenBrainz artist snapshot: $!";
     return $snapshot;
 }
 

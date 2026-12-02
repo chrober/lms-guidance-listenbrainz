@@ -1,13 +1,13 @@
 <?xml version="1.0"?>
 <extension>
-  <id>fcd7e89c-5d5c-4c4b-8b95-9bda70f31ef8</id>
-  <name>PLUGIN_LASTFMGUIDANCE_NAME</name>
-  <module>Plugins::LastFmGuidance::Plugin</module>
-  <version>0.3.10</version>
-  <description>PLUGIN_LASTFMGUIDANCE_DESC</description>
+  <id>e321902f-83e4-471c-9a05-4d3e64eeb7ef</id>
+  <name>PLUGIN_LISTENBRAINZGUIDANCE_NAME</name>
+  <module>Plugins::ListenBrainzGuidance::Plugin</module>
+  <version>0.1.0</version>
+  <description>PLUGIN_LISTENBRAINZGUIDANCE_DESC</description>
   <creator>Christoph O'Bermair</creator>
   <defaultState><mac>enabled</mac><win>enabled</win><other>enabled</other></defaultState>
-  <homepageURL>https://github.com/chrober/lms-guidance-lastfm</homepageURL>
+  <homepageURL>https://listenbrainz.org/</homepageURL>
   <type>2</type>
   <targetApplication><id>Logitech Media Server</id><minVersion>8.5</minVersion><maxVersion>*</maxVersion></targetApplication>
 </extension>
