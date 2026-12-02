@@ -6,8 +6,6 @@ ListenBrainz similarity lookups are **free** and require no subscription, accoun
 
 Bliss determines eligible local tracks and acoustic similarity; ListenBrainz supplies optional evidence during the host's candidate selection. It cannot introduce remote tracks or override library or repeat restrictions.
 
-> **Development status:** The provider and its host integrations are not yet published. Testing with development builds is in progress; the installation instructions below describe the intended release workflow, not an available package.
-
 ## What can I do with it?
 
 ### Add related artists and recordings to Bliss selection
@@ -16,7 +14,7 @@ Use ListenBrainz relationships as an additional influence when a compatible host
 
 ### Bring another perspective to automatic mixes and playlists
 
-Enable the provider in a compatible host to use ListenBrainz evidence alongside acoustic similarity and other guidance. Integration with [Bliss Mixer Lab](https://github.com/chrober/lms-blissmixer-lab) and [Better Call Bliss](https://github.com/chrober/lms-better-call-bliss) is under development; availability depends on the host build and workflow.
+Enable the provider in a compatible host to use ListenBrainz evidence alongside acoustic similarity and other guidance. Supported hosts include [Bliss Mixer Lab](https://github.com/chrober/lms-blissmixer-lab) and [Better Call Bliss](https://github.com/chrober/lms-better-call-bliss).
 
 ### Keep artist similarities for offline-friendly listening
 
@@ -34,25 +32,25 @@ Build a local artist-similarity library while online. Previously stored artist r
 | Component | What it contributes | Required? |
 | --- | --- | --- |
 | [Bliss Mixer](https://github.com/CDrummond/lms-blissmixer) | Acoustic library analysis (`bliss.db`) and base mixing preferences for compatible hosts | Required by host; not by this provider directly |
-| [Better Call Bliss](https://github.com/chrober/lms-better-call-bliss) | Playlist and player-queue optimization; ListenBrainz integration is in development | A compatible host build is needed |
-| [Bliss Mixer Lab](https://github.com/chrober/lms-blissmixer-lab) | Experimental **Bliss (Lab)** Don't Stop the Music mixes; ListenBrainz integration is in development | A compatible host build is needed |
+| [Better Call Bliss](https://github.com/chrober/lms-better-call-bliss) | Playlist and player-queue optimization | A compatible host is needed |
+| [Bliss Mixer Lab](https://github.com/chrober/lms-blissmixer-lab) | Experimental **Bliss (Lab)** Don't Stop the Music mixes | A compatible host is needed |
 | [Library Signals](https://github.com/chrober/lms-guidance-library-signals) | Optional play-count, last-played and library-age guidance | No |
 | [Last.fm Guidance](https://github.com/chrober/lms-guidance-lastfm) | Separate optional similar-track and similar-artist guidance | No |
 | **ListenBrainz Guidance** | Similar-artist and similar-recording evidence | This plugin |
 
-Install and enable this provider in Lyrion, then enable it separately in the settings of [Bliss Mixer Lab](https://github.com/chrober/lms-blissmixer-lab) and/or [Better Call Bliss](https://github.com/chrober/lms-better-call-bliss). These host integrations are under development and require corresponding compatible builds. No ListenBrainz account or API key is required for similarity lookups.
+Install and enable this provider in Lyrion, then enable it separately in the settings of [Bliss Mixer Lab](https://github.com/chrober/lms-blissmixer-lab) and/or [Better Call Bliss](https://github.com/chrober/lms-better-call-bliss). No ListenBrainz account or API key is required for similarity lookups.
 
 ## Requirements
 
-- **Lyrion Music Server:** The development plugin declares Lyrion 8.5 or later; the integration is being tested on a Lyrion server. The declared minimum does not mean every compatible version has been tested.
-- **Compatible host:** A Better Call Bliss or Bliss Mixer Lab build supporting this provider. Published host versions may not yet include the integration.
+- **Lyrion Music Server:** The plugin declares Lyrion 8.5 or later. This does not mean every compatible version has been tested.
+- **Compatible host:** A Better Call Bliss or Bliss Mixer Lab release supporting this provider.
 - **MusicBrainz IDs:** Artist lookups and candidate matching require artist MBIDs; recording lookups and matching require recording MBIDs. If an ID is missing, that channel cannot contribute for the affected lookup or candidate. Bliss and other enabled guidance can still be used.
-- **Native binary:** A compatible `bliss-guidance-listenbrainz` executable. Release packaging and platform coverage still need verification.
+- **Native binary:** A compatible `bliss-guidance-listenbrainz` executable, included in the platform-specific plugin packages.
 - **Network access:** Needed to fetch relationships not already available locally. Previously stored artist relationships may also be used offline with **Offline preferred**.
 
 ## Installation
 
-An official release is not available yet. Once published, the intended installation is:
+Install the provider through the plugin feed:
 
 1. Install and configure a compatible Bliss host.
 2. Add the [chrober Lyrion plugin repository](https://github.com/chrober/lms-plugins) in **LMS Settings > Plugins**.
@@ -79,7 +77,7 @@ On the provider settings page, choose the artist-storage scope, result limit and
 - Provider settings supply defaults; compatible hosts can enable the provider and override supported policies independently.
 - ListenBrainz data may be unavailable, incomplete, or lack usable MusicBrainz IDs. The host can continue without that evidence.
 - The local artist graph is optional and separate from the Last.fm provider's database. Providers can coexist, subject to host support.
-- Host behavior, offline maintenance, packaging and cross-platform support require further release verification.
+- The macOS package contains an Intel binary; it is not universal.
 
 ## Technical details
 
