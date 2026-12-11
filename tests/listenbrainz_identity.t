@@ -20,7 +20,7 @@ is_deeply($descriptor->{native_spi}{channels}, { similar_artist => 'listenbrainz
 my %controls = map { $_->{key} => $_ } @{$descriptor->{controls}};
 ok($controls{listenbrainz_artist_level} && $controls{listenbrainz_track_influence}, 'provides independent ListenBrainz controls');
 ok(!$controls{source}, 'does not expose a LastMix or API key source selector');
-my $metadata = '{"provider_id":"listenbrainz-guidance","spi_version":2,"acquisition_modes":["listenbrainz"],"channel_policies":{"listenbrainz_track":["bounded_influence"],"listenbrainz_artist":["bounded_influence","target_share"]}}';
+my $metadata = '{"provider_id":"listenbrainz-guidance","spi_version":3,"acquisition_modes":["listenbrainz"],"channel_policies":{"listenbrainz_track":["bounded_influence"],"listenbrainz_artist":["bounded_influence","target_share"]}}';
 ok(Plugins::ListenBrainzGuidance::Provider::_binary_metadata_compatible($metadata), 'accepts the ListenBrainz native executable');
 {
     no warnings 'redefine';

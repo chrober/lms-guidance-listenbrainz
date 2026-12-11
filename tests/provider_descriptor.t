@@ -16,6 +16,8 @@ use lib '.';
 require 'ListenBrainzGuidance/Provider.pm';
 my $descriptor = Plugins::ListenBrainzGuidance::Provider::guidance_provider_descriptor_v1();
 is($descriptor->{protocol_version}, 1, 'descriptor protocol version');
+is($descriptor->{native_spi}{spi_version}, 3, 'native descriptor requires v3');
+is($descriptor->{native_spi}{protocol}, 'bliss-guidance-jsonl-v3', 'native protocol is v3');
 is($descriptor->{provider_id}, 'listenbrainz', 'unique Lyrion provider id');
 is($descriptor->{native_spi}{provider_id}, 'listenbrainz-guidance', 'unique native provider id');
 is_deeply($descriptor->{native_spi}{channels}, {
@@ -31,8 +33,14 @@ my $result;
 Plugins::ListenBrainzGuidance::Provider::guidance_provider_acquire_artifacts_v1({}, {}, sub { $result = shift });
 ok($result->{available}, 'direct acquisition needs no host artifact');
 is_deeply($result->{artifacts}, [], 'no LastMix artifact is supplied');
-my $valid = '{"provider_id":"listenbrainz-guidance","spi_version":2,"acquisition_modes":["listenbrainz"],"channel_policies":{"listenbrainz_track":["bounded_influence"],"listenbrainz_artist":["bounded_influence","target_share"]}}';
+my $valid = '{"provider_id":"listenbrainz-guidance","spi_version":3,"acquisition_modes":["listenbrainz"],"channel_policies":{"listenbrainz_track":["bounded_influence"],"listenbrainz_artist":["bounded_influence","target_share"]}}';
 ok(Plugins::ListenBrainzGuidance::Provider::_binary_metadata_compatible($valid), 'compatible native binary is accepted');
+{
+    no warnings 'redefine';
+    local *Plugins::ListenBrainzGuidance::Provider::_provider_status_for_source = sub { return {available=>1, program=>'/trusted/provider'} };
+    my $config = Plugins::ListenBrainzGuidance::Provider::guidance_provider_native_spi_config_v1({}, {});
+    is($config->{spi_version}, 3, 'native configuration requests v3');
+}
 ok(!Plugins::ListenBrainzGuidance::Provider::_binary_metadata_compatible('{}'), 'wrong native identity is rejected');
 ok(!Plugins::ListenBrainzGuidance::Provider::_binary_metadata_compatible('not json'), 'malformed metadata is rejected');
 done_testing();

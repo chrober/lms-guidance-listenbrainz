@@ -89,8 +89,8 @@ sub guidance_provider_descriptor_v1 {
         ],
         native_spi => {
             provider_id => 'listenbrainz-guidance',
-            spi_version => 2,
-            protocol => 'bliss-guidance-jsonl-v2',
+            spi_version => 3,
+            protocol => 'bliss-guidance-jsonl-v3',
             channels => {
                 similar_track => 'listenbrainz_track',
                 similar_artist => 'listenbrainz_artist',
@@ -174,7 +174,7 @@ sub _binary_metadata_compatible {
     my $metadata = eval { decode_json($version || '') };
     return 0 unless ref($metadata) eq 'HASH';
     return 0 unless ($metadata->{provider_id} || '') eq 'listenbrainz-guidance';
-    return 0 unless ($metadata->{spi_version} || 0) == 2;
+    return 0 unless ($metadata->{spi_version} || 0) == 3;
 
     my %acquisition = map { $_ => 1 }
         grep { defined $_ && !ref($_) }
@@ -236,6 +236,7 @@ sub guidance_provider_native_spi_config_v1 {
 
     return {
         id => 'listenbrainz-guidance',
+        spi_version => 3,
         program => $status->{program},
         options => $options,
         artifacts => \@artifacts,
