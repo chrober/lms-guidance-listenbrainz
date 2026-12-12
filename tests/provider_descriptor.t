@@ -20,6 +20,10 @@ is($descriptor->{native_spi}{spi_version}, 3, 'native descriptor requires v3');
 is($descriptor->{native_spi}{protocol}, 'bliss-guidance-jsonl-v3', 'native protocol is v3');
 is($descriptor->{provider_id}, 'listenbrainz', 'unique Lyrion provider id');
 is($descriptor->{native_spi}{provider_id}, 'listenbrainz-guidance', 'unique native provider id');
+is($descriptor->{presentation}{channel_labels}{listenbrainz_artist}, 'GUIDANCE_LISTENBRAINZ_CHANNEL_ARTIST',
+    'artist channel has a provider-owned translation token');
+is($descriptor->{presentation}{explanations}{'listenbrainz.similar_track'}, 'GUIDANCE_LISTENBRAINZ_EXPLANATION_TRACK',
+    'track explanation has a provider-owned translation token');
 is_deeply($descriptor->{native_spi}{channels}, {
     similar_artist => 'listenbrainz_artist', similar_track => 'listenbrainz_track',
 }, 'native channels retain source identity');

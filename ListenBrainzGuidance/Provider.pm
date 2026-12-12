@@ -58,6 +58,16 @@ sub guidance_provider_descriptor_v1 {
         capabilities => [qw(listenbrainz_similarity listenbrainz_acquisition)],
         scopes => [qw(global_candidate edge_candidate)],
         settings_schema_version => 1,
+        presentation => {
+            channel_labels => {
+                listenbrainz_artist => 'GUIDANCE_LISTENBRAINZ_CHANNEL_ARTIST',
+                listenbrainz_track => 'GUIDANCE_LISTENBRAINZ_CHANNEL_TRACK',
+            },
+            explanations => {
+                'listenbrainz.similar_artist' => 'GUIDANCE_LISTENBRAINZ_EXPLANATION_ARTIST',
+                'listenbrainz.similar_track' => 'GUIDANCE_LISTENBRAINZ_EXPLANATION_TRACK',
+            },
+        },
         controls => [
             {
                 key => 'listenbrainz_track_influence', type => 'integer', minimum => 0,

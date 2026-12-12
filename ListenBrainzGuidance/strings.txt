@@ -2,6 +2,22 @@ PLUGIN_LISTENBRAINZGUIDANCE_NAME
 	EN	Bliss Guidance: ListenBrainz
 	DE	Bliss Guidance: ListenBrainz
 
+GUIDANCE_LISTENBRAINZ_CHANNEL_ARTIST
+	EN	ListenBrainz similar-artist
+	DE	ListenBrainz-Ähnlichkeit von Interpreten
+
+GUIDANCE_LISTENBRAINZ_CHANNEL_TRACK
+	EN	ListenBrainz similar-track
+	DE	ListenBrainz-Ähnlichkeit von Titeln
+
+GUIDANCE_LISTENBRAINZ_EXPLANATION_ARTIST
+	EN	ListenBrainz similar artist
+	DE	Ähnlicher Interpret laut ListenBrainz
+
+GUIDANCE_LISTENBRAINZ_EXPLANATION_TRACK
+	EN	ListenBrainz similar track
+	DE	Ähnlicher Titel laut ListenBrainz
+
 PLUGIN_LISTENBRAINZGUIDANCE_DESC
 	EN	Optional ListenBrainz similarity guidance for compatible Bliss hosts
 	DE	Optionale ListenBrainz-Ähnlichkeitsgewichtung für kompatible Bliss-Plugins
