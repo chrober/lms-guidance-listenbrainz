@@ -3,7 +3,7 @@
   <id>e321902f-83e4-471c-9a05-4d3e64eeb7ef</id>
   <name>PLUGIN_LISTENBRAINZGUIDANCE_NAME</name>
   <module>Plugins::ListenBrainzGuidance::Plugin</module>
-  <version>0.1.0</version>
+  <version>0.1.1</version>
   <description>PLUGIN_LISTENBRAINZGUIDANCE_DESC</description>
   <creator>Christoph O'Bermair</creator>
   <defaultState><mac>enabled</mac><win>enabled</win><other>enabled</other></defaultState>

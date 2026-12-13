@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Retain WARN as the default plugin log level.
+
 ## 0.3.10
 
 - Defer local-only artist persistence when library membership is unavailable,
