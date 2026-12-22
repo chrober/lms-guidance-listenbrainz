@@ -31,6 +31,10 @@ my %controls = map { $_->{key} => $_ } @{$descriptor->{controls}};
 is($controls{listenbrainz_track_influence}{factory_default}, 25, 'default recording influence');
 is($controls{listenbrainz_artist_level}{factory_default}, 75, 'default artist level');
 is($controls{listenbrainz_artist_level}{guidance_policy}, 'target_share_or_bounded', 'artist policy is declared');
+is_deeply([@{$controls{listenbrainz_artist_level}}{qw(guidance_signal_interpretation guidance_confidence_handling guidance_combination)}],
+    [qw(positive_presence ignore independent)], 'artist control declares its established presence-based scoring semantics');
+is_deeply([@{$controls{listenbrainz_track_influence}}{qw(guidance_signal_interpretation guidance_confidence_handling guidance_combination)}],
+    [qw(positive_score ignore independent)], 'track control declares its established independently combined score semantics');
 ok(!exists $controls{source}, 'LastMix is not exposed as a backend');
 is_deeply(Plugins::ListenBrainzGuidance::Provider::guidance_provider_process_environment_v1({}, {}), {}, 'anonymous acquisition needs no credentials');
 my $result;
