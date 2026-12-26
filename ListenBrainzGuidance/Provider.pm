@@ -103,6 +103,7 @@ sub guidance_provider_descriptor_v1 {
         ],
         native_spi => {
             provider_id => 'listenbrainz-guidance',
+            host_budget_ms => 12000,
             spi_version => 3,
             protocol => 'bliss-guidance-jsonl-v3',
             channels => {

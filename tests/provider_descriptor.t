@@ -18,6 +18,7 @@ my $descriptor = Plugins::ListenBrainzGuidance::Provider::guidance_provider_desc
 is($descriptor->{protocol_version}, 1, 'descriptor protocol version');
 is($descriptor->{native_spi}{spi_version}, 3, 'native descriptor requires v3');
 is($descriptor->{native_spi}{protocol}, 'bliss-guidance-jsonl-v3', 'native protocol is v3');
+is($descriptor->{native_spi}{host_budget_ms}, 12000, 'host budget covers the native acquisition deadline');
 is($descriptor->{provider_id}, 'listenbrainz', 'unique Lyrion provider id');
 is($descriptor->{native_spi}{provider_id}, 'listenbrainz-guidance', 'unique native provider id');
 is($descriptor->{presentation}{channel_labels}{listenbrainz_artist}, 'GUIDANCE_LISTENBRAINZ_CHANNEL_ARTIST',
