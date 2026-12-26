@@ -59,6 +59,10 @@ sub guidance_provider_descriptor_v1 {
         scopes => [qw(global_candidate edge_candidate)],
         settings_schema_version => 1,
         presentation => {
+            similarity_logging => {
+                source_label => 'ListenBrainz', compact_label => 'listenbrainz',
+                channel_roles => { listenbrainz_artist => 'artist', listenbrainz_track => 'track' },
+            },
             channel_labels => {
                 listenbrainz_artist => 'GUIDANCE_LISTENBRAINZ_CHANNEL_ARTIST',
                 listenbrainz_track => 'GUIDANCE_LISTENBRAINZ_CHANNEL_TRACK',

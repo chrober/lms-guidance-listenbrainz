@@ -21,6 +21,10 @@ is($descriptor->{native_spi}{protocol}, 'bliss-guidance-jsonl-v3', 'native proto
 is($descriptor->{native_spi}{host_budget_ms}, 12000, 'host budget covers the native acquisition deadline');
 is($descriptor->{provider_id}, 'listenbrainz', 'unique Lyrion provider id');
 is($descriptor->{native_spi}{provider_id}, 'listenbrainz-guidance', 'unique native provider id');
+is_deeply($descriptor->{presentation}{similarity_logging}, {
+    source_label=>'ListenBrainz', compact_label=>'listenbrainz',
+    channel_roles=>{listenbrainz_artist=>'artist', listenbrainz_track=>'track'},
+}, 'provider declares generic similarity reporting roles and labels');
 is($descriptor->{presentation}{channel_labels}{listenbrainz_artist}, 'GUIDANCE_LISTENBRAINZ_CHANNEL_ARTIST',
     'artist channel has a provider-owned translation token');
 is($descriptor->{presentation}{explanations}{'listenbrainz.similar_track'}, 'GUIDANCE_LISTENBRAINZ_EXPLANATION_TRACK',
