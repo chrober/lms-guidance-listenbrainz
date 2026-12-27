@@ -51,8 +51,10 @@ my $page = 'ListenBrainzGuidance/HTML/EN/plugins/ListenBrainzGuidance/settings/l
 open my $fh, '<', $page or die $!;
 my $html = do { local $/; <$fh> };
 like($html, qr/settings\/footer\.html/, 'settings have an explicit Save button');
-like($html, qr/pref_listenbrainz_track_influence/, 'recording influence is configurable');
-like($html, qr/pref_listenbrainz_artist_mode/, 'artist strategy is configurable');
+my $controls = Plugins::ListenBrainzGuidance::Settings::_guidance_controls(
+    Plugins::ListenBrainzGuidance::Provider::guidance_provider_descriptor_v1(), {});
+ok((grep { $_->{key} eq 'listenbrainz_track_influence' } @$controls), 'recording influence is configurable');
+ok((grep { $_->{key} eq 'listenbrainz_artist_mode' } @$controls), 'artist strategy is configurable');
 like($html, qr/pref_retrieval_policy/, 'offline retrieval policy is configurable');
 like($html, qr/pref_storage_scope/, 'offline storage scope is configurable');
 unlike($html, qr/pref_api_key|pref_source/, 'Last.fm credentials and source are not exposed');

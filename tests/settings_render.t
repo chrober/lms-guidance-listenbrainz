@@ -46,4 +46,12 @@ like($html, qr/HORIZON_LABEL.*class="stdedit"\s+name="pref_horizon"/s,
     'a declared numeric field renders without slider styling');
 like($html, qr/<option value="b"\s+selected[^>]*>OPTION_B<\/option>/,
     'declared enum options are localized and selected');
+my $real_controls = Plugins::ListenBrainzGuidance::Settings::_guidance_controls(
+    Plugins::ListenBrainzGuidance::Provider::guidance_provider_descriptor_v1(),
+    {listenbrainz_track_influence=>33, listenbrainz_artist_mode=>'bounded_influence', listenbrainz_artist_level=>77});
+$html = '';
+ok($template->process(\($wrappers . $source), {provider_guidance_controls=>$real_controls,
+    provider_status=>{available=>1},prefs=>{}}, \$html), 'the real ListenBrainz descriptor renders');
+like($html, qr/id="listenbrainz-guidance-defaults".*name="pref_listenbrainz_track_influence"[^>]*value="33".*name="pref_listenbrainz_artist_mode".*<option value="bounded_influence"\s+selected.*name="pref_listenbrainz_artist_level"[^>]*value="77".*id="listenbrainz-guidance-graph-section"/s,
+    'existing controls retain their order, selected values and section');
 done_testing;
