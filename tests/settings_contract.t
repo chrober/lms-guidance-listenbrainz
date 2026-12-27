@@ -25,6 +25,28 @@ $INC{'Plugins/ListenBrainzGuidance/Provider.pm'} = __FILE__;
 require 'ListenBrainzGuidance/PersistenceLog.pm';
 $INC{'Plugins/ListenBrainzGuidance/PersistenceLog.pm'} = __FILE__;
 require 'ListenBrainzGuidance/Settings.pm';
+{
+    no warnings 'redefine';
+    my $original = \&Plugins::ListenBrainzGuidance::Provider::guidance_provider_descriptor_v1;
+    local *Plugins::ListenBrainzGuidance::Provider::guidance_provider_descriptor_v1 = sub {
+        my $descriptor = $original->();
+        push @{$descriptor->{controls}}, {key=>'future_influence',type=>'integer',minimum=>-10,maximum=>10,
+            factory_default=>0,host_overridable=>1,render_as=>'number',label_token=>'FUTURE_LABEL',help_token=>'FUTURE_HELP'};
+        push @{$descriptor->{controls}}, {key=>'future_flag',type=>'boolean',factory_default=>1,
+            host_overridable=>1,label_token=>'FLAG_LABEL',help_token=>'FLAG_HELP'};
+        return $descriptor;
+    };
+    my $params = {};
+    Plugins::ListenBrainzGuidance::Settings->beforeRender($params);
+    my ($future) = grep { ($_->{key} || '') eq 'future_influence' } @{$params->{provider_guidance_controls} || []};
+    is($future && $future->{label_token}, 'FUTURE_LABEL', 'a new declared guidance control appears on the provider page');
+    is($future && $future->{render_as}, 'number', 'the provider page preserves the declared control style');
+    Plugins::ListenBrainzGuidance::Settings->handler(undef, {saveSettings=>1,pref_future_influence=>-7});
+    is($Slim::Utils::Prefs::PREFS->get('future_influence'), -7, 'a new signed control saves without a hard-coded key list');
+    $Slim::Utils::Prefs::PREFS->set('future_flag', 1);
+    Plugins::ListenBrainzGuidance::Settings->handler(undef, {saveSettings=>1,pref_future_influence=>0});
+    is($Slim::Utils::Prefs::PREFS->get('future_flag'), 0, 'an unchecked declared checkbox is saved as false');
+}
 my $page = 'ListenBrainzGuidance/HTML/EN/plugins/ListenBrainzGuidance/settings/listenbrainzguidance.html';
 open my $fh, '<', $page or die $!;
 my $html = do { local $/; <$fh> };

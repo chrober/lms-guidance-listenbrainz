@@ -9,16 +9,27 @@ use Plugins::ListenBrainzGuidance::PersistenceLog;
 use File::Spec::Functions qw(catfile);
 
 my $prefs = Slim::Utils::Prefs::preferences('plugin.guidancelistenbrainz');
-my @PREFS = qw(listenbrainz_track_influence listenbrainz_artist_mode listenbrainz_artist_level retrieval_policy storage_scope artist_result_limit data_budget_mb artist_refresh_days empty_artist_refresh_days);
+my @PROVIDER_PREFS = qw(retrieval_policy storage_scope artist_result_limit data_budget_mb artist_refresh_days empty_artist_refresh_days);
+
+sub _pref_keys {
+    my $descriptor = Plugins::ListenBrainzGuidance::Provider::guidance_provider_descriptor_v1();
+    my %seen;
+    return grep { defined($_) && !$seen{$_}++ } (
+        (map { $_->{key} } grep { ref($_) eq 'HASH' && $_->{key} } @{$descriptor->{controls} || []}),
+        @PROVIDER_PREFS,
+    );
+}
 
 sub name { return 'PLUGIN_LISTENBRAINZGUIDANCE_NAME'; }
 sub page { return 'plugins/ListenBrainzGuidance/settings/listenbrainzguidance.html'; }
-sub prefs { return ($prefs, @PREFS); }
+sub prefs { return ($prefs, _pref_keys()); }
 
 sub beforeRender {
     my ($class, $params) = @_;
     Plugins::ListenBrainzGuidance::Provider::init_preferences();
     $params->{provider_defaults} = Plugins::ListenBrainzGuidance::Provider::guidance_provider_defaults_v1();
+    $params->{provider_guidance_controls} = _guidance_controls(
+        Plugins::ListenBrainzGuidance::Provider::guidance_provider_descriptor_v1(), $params->{provider_defaults});
     $params->{provider_status} = Plugins::ListenBrainzGuidance::Provider::guidance_provider_status_v1();
     {
         require Plugins::ListenBrainzGuidance::GraphJobs;
@@ -33,13 +44,27 @@ sub beforeRender {
     }
 }
 
+sub _guidance_controls {
+    my ($descriptor, $defaults) = @_;
+    return [map { my $control = $_; +{%$control,
+        effective_value => exists($defaults->{$control->{key}}) ? $defaults->{$control->{key}}
+            : defined($prefs->get($control->{key})) ? $prefs->get($control->{key}) : $control->{factory_default},
+        enum_options => [map { {value=>$_, label_token=>$control->{option_labels}{$_}} }
+            @{ref($control->{values}) eq 'ARRAY' ? $control->{values} : []}],
+    }} grep { ref($_) eq 'HASH' && $_->{host_overridable} } @{$descriptor->{controls} || []}];
+}
+
 sub handler {
     my ($class, $client, $params) = @_;
     Plugins::ListenBrainzGuidance::Provider::init_preferences();
     return $class->SUPER::handler($client, $params) unless $params->{saveSettings};
     my $changed = 0;
-    for my $key (@PREFS) {
+    my $descriptor = Plugins::ListenBrainzGuidance::Provider::guidance_provider_descriptor_v1();
+    my %controls = map { $_->{key} => $_ } grep { ref($_) eq 'HASH' && $_->{key} } @{$descriptor->{controls} || []};
+    for my $key (_pref_keys()) {
         my $param = 'pref_' . $key;
+        $params->{$param} = 0 if !exists($params->{$param}) && $controls{$key}
+            && $controls{$key}{host_overridable} && ($controls{$key}{type} || '') eq 'boolean';
         next unless exists $params->{$param};
         $changed = 1;
         my $value = $params->{$param};
@@ -63,7 +88,14 @@ sub handler {
         elsif ($key eq 'artist_refresh_days' || $key eq 'empty_artist_refresh_days') {
             $value = defined($value) && $value =~ /^\d+$/ && $value > 0 && $value <= 4294967295 ? int($value) : 0;
         }
-        elsif ($key ne 'api_key') {
+        elsif ($controls{$key} && ($controls{$key}{type} || '') eq 'enum') {
+            my %allowed = map { $_ => 1 } @{$controls{$key}{values} || []};
+            $value = $controls{$key}{factory_default} unless defined($value) && $allowed{$value};
+        }
+        elsif ($controls{$key} && ($controls{$key}{type} || '') eq 'boolean') {
+            $value = $value ? 1 : 0;
+        }
+        elsif ($controls{$key} && ($controls{$key}{type} || '') eq 'integer') {
             $value = _clamp($key, $value);
         }
         $params->{$param} = $value;
@@ -94,7 +126,7 @@ sub _clamp {
     my ($key, $value) = @_;
     my $descriptor = Plugins::ListenBrainzGuidance::Provider::guidance_provider_descriptor_v1();
     my ($control) = grep { $_->{key} eq $key } @{$descriptor->{controls}};
-    $value = $control->{factory_default} unless defined $value && $value =~ /^\d+$/;
+    $value = $control->{factory_default} unless defined $value && $value =~ /^-?\d+$/;
     $value = int($value);
     $value = $control->{minimum} if $value < $control->{minimum};
     $value = $control->{maximum} if $value > $control->{maximum};
