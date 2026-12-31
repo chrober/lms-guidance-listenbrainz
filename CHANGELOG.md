@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Provide ListenBrainz similarity guidance through SPIv3.
+- Include structured explanations for similarity observations.
+
 ## 0.1.1
 
 - Retain WARN as the default plugin log level.
