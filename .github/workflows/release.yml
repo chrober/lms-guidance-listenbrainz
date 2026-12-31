@@ -43,6 +43,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install template rendering dependency
+        run: sudo apt-get update && sudo apt-get install -y libtemplate-perl
       - name: Run provider contract tests
         run: |
           for test_file in tests/*.t; do

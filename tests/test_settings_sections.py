@@ -28,9 +28,12 @@ class SettingsSectionTest(unittest.TestCase):
         sections.feed(path.read_text(encoding='utf-8'))
         for field in ('pref_source', 'pref_api_key_source', 'pref_api_key'):
             self.assertNotIn(field, sections.fields)
-        for field in ('pref_listenbrainz_track_influence', 'pref_listenbrainz_artist_mode', 'pref_listenbrainz_artist_level'):
-            self.assertIn('listenbrainz-guidance-defaults', sections.fields[field])
-            self.assertNotIn('listenbrainz-guidance-connection', sections.fields[field])
+        # Individual controls are rendered from the provider descriptor.
+        # The Template Toolkit integration test checks the actual rendered
+        # field names, values, order and absence of Last.fm credentials.
+        dynamic_field = 'pref_[% control.key | html %]'
+        self.assertIn('listenbrainz-guidance-defaults', sections.fields[dynamic_field])
+        self.assertNotIn('listenbrainz-guidance-connection', sections.fields[dynamic_field])
 
 
 if __name__ == '__main__':
